@@ -323,3 +323,27 @@ details.quiz.fremhevet > summary { animation: blink 1.2s ease 2; }
 .vkort.kommer h2 { color: var(--dempet); }
 .vkort.kommer .vbilde { display: grid; place-items: center; background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--dempet); font-size: 13px; font-weight: 600; }
 .merke.snart { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--tekst); }
+
+/* Privatistside */
+.hero.smal { padding-block: 4px 8px; }
+.hero.smal h1 { max-width: 24ch; }
+.hero .knapp { margin: 0 8px 8px 0; }
+.punkter { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.punkter li { font-size: 14px; font-weight: 600; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--aksent-myk); color: var(--aksent); }
+.punkter li::before { content: "✓ "; }
+.blokk-seksjon > p { max-width: 75ch; }
+.steg-liste { margin: 10px 0 0; padding-left: 22px; display: grid; gap: 8px; max-width: 75ch; }
+.tema-status { list-style: none; margin: 14px 0 0; padding: 0; background: var(--flate); border: 1px solid var(--strek); border-radius: 14px; }
+.tema-status li { display: grid; grid-template-columns: 22px 22px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 11px 16px; border-top: 1px solid var(--strek); }
+.tema-status li:first-child { border-top: 0; }
+.tema-status .nr { font-family: var(--mono); font-size: 12px; color: var(--dempet); }
+.tema-status .ico { color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
+.tema-status .navn { font-weight: 600; }
+.tema-status .navn a { color: var(--tekst); }
+.tema-status .status { font-family: var(--mono); font-size: 12px; color: var(--dempet); text-align: right; }
+.tema-status li.ikke-klar .ico, .tema-status li.ikke-klar .navn { color: var(--dempet); }
+.faq { display: grid; gap: 8px; margin-top: 12px; max-width: 75ch; }
+.faq details { background: var(--flate); border: 1px solid var(--strek); border-radius: 10px; padding: 12px 16px; }
+.faq summary { cursor: pointer; font-weight: 700; }
+.faq p { margin-top: 8px; color: var(--dempet); }
+.tema-status .ico { font-size: 18px; }

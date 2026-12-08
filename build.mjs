@@ -223,7 +223,7 @@ ${ld}
     <nav aria-label="Hovedmeny">
       ${nav("/kjemi-1/", "Kjemi 1", "kjemi-1")}
       ${nav("/kjemi-2/", "Kjemi 2", "kjemi-2")}
-      ${nav("/eksamen/", "Eksamensmodus", "eksamen")}
+      ${nav("/eksamen/", "Øv til eksamen", "eksamen")}
       ${nav("/om/", "Om", "om")}
     </nav>
     <div class="sok" role="search">
@@ -239,7 +239,7 @@ ${innhold}
 <footer class="bunn">
   <div class="wrap">
     <p><strong>${esc(SITE.navn)}</strong> · Gratis kjemivideoer for videregående skole, laget av <a href="/om/">${esc(SITE.forfatter)}</a>.</p>
-    <p><a href="${SITE.youtube}" rel="noopener">Følg kanalen på YouTube</a></p>
+    <p><a href="/privatist/">For privatister</a> · <a href="/eksamen/">Øv til eksamen</a> · <a href="${SITE.youtube}" rel="noopener">Følg kanalen på YouTube</a></p>
   </div>
 </footer>
 <script src="/app.js?v=${JS_V}" defer></script>
@@ -301,21 +301,21 @@ function forside(data) {
     </a>`;
   }).join("");
   return side({
-    tittel: `${SITE.navn} – kjemivideoer for Kjemi 1 og Kjemi 2`,
+    tittel: `Gratis kjemivideoer til Kjemi 1 og Kjemi 2 | ${SITE.navn}`,
     beskrivelse: SITE.beskrivelse,
     sti: "/",
     jsonld: [{ "@type": "WebSite", name: SITE.navn, url: SITE.url + "/", inLanguage: "nb" },
              { "@type": "Organization", name: SITE.navn, url: SITE.url + "/", sameAs: [SITE.youtube] }],
     innhold: `<section class="hero">
-      <span class="eyebrow">Gratis videoer · Videregående</span>
-      <h1>Kjemi forklart steg for steg, sortert etter tema</h1>
-      <p class="ingress">Finn videoen du trenger i Kjemi 1 og Kjemi 2, følg temaene i anbefalt rekkefølge og hold oversikt over hva du har sett. Bruk eksamensmodus når du skal repetere.</p>
+      <span class="eyebrow">Kjemi 1 og Kjemi 2 · Videregående</span>
+      <h1>Gratis kjemivideoer, forklart steg for steg</h1>
+      <p class="ingress">For deg som har kjemi på skolen, øver til eksamen eller tar faget <a href="/privatist/">som privatist</a>. Videoene er sortert etter tema og læreplanen, og du trenger verken konto eller innlogging.</p>
     </section>
     <div class="kurs-rad">${kort}</div>
     <div class="fordeler">
       <div><h3>Sortert etter læreplanen</h3><p>Temaene følger kompetansemålene, og videoene ligger i den rekkefølgen de bygger på hverandre.</p></div>
       <div><h3>Kryss av det du har sett</h3><p>Fremdriften lagres i nettleseren din. Du trenger ingen konto.</p></div>
-      <div><h3>Eksamensmodus</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan.</p></div>
+      <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/">Lag planen din</a></p></div>
     </div>`,
   });
 }
@@ -344,15 +344,9 @@ function kursside(k) {
     </section>`).join("");
   const malListe = (k.kompetansemal || []).length ? `<h2 class="under" id="kompetansemal">Kompetansemål i ${esc(k.navn)}</h2>
     <p class="ingress">Slik henger temaene sammen med kompetansemålene i læreplanen. Eleven skal kunne …</p>
-    <ul class="mal-oversikt">${k.kompetansemal.map((m) => {
-      const temaer = m.gjennomgaende ? [] : k.temaer.filter((t) => (t.mal || []).includes(m.kode));
-      const merke = m.gjennomgaende ? `<span class="mal-tema gjennom">Gjennomgående i alle temaer</span>`
-        : temaer.map((t) => `<a class="mal-tema" style="--c:${t.farge}" href="/${k.slug}/${t.slug}/">${ikon(t.ikon)}${esc(t.navn)}</a>`).join("");
-      return `<li><p>${esc(m.tekst)}</p><div class="mal-temaer">${merke}</div></li>`;
-    }).join("")}</ul>
-    <p class="kilde">Kilde: <a href="${k.laereplan.url}" rel="noopener">${esc(k.laereplan.navn)}</a>, Utdanningsdirektoratet</p>` : "";
+    ${malOversikt(k)}` : "";
   return side({
-    tittel: `${k.navn} – alle videoer sortert etter tema | ${SITE.navn}`,
+    tittel: `${k.navn} – gratis videoer sortert etter tema | ${SITE.navn}`,
     beskrivelse: k.beskrivelse, sti: `/${k.slug}/`, aktiv: k.slug,
     jsonld: [smulerLd(ledd), {
       "@type": "Course", name: k.navn, description: k.beskrivelse, inLanguage: "nb",
@@ -368,6 +362,16 @@ function kursside(k) {
     <div class="alle">${alle}</div>
     ${malListe}`,
   });
+}
+
+function malOversikt(k) {
+  return `<ul class="mal-oversikt">${k.kompetansemal.map((m) => {
+      const temaer = m.gjennomgaende ? [] : k.temaer.filter((t) => (t.mal || []).includes(m.kode));
+      const merke = m.gjennomgaende ? `<span class="mal-tema gjennom">Gjennomgående i alle temaer</span>`
+        : temaer.map((t) => `<a class="mal-tema" style="--c:${t.farge}" href="/${k.slug}/${t.slug}/">${ikon(t.ikon)}${esc(t.navn)}</a>`).join("");
+      return `<li><p>${esc(m.tekst)}</p><div class="mal-temaer">${merke}</div></li>`;
+    }).join("")}</ul>
+    <p class="kilde">Kilde: <a href="${k.laereplan.url}" rel="noopener">${esc(k.laereplan.navn)}</a>, Utdanningsdirektoratet</p>`;
 }
 
 function kommerHtml(t) {
@@ -401,8 +405,8 @@ function temaside(k, t, nr) {
       ${settKnapp(v.id)}
     </li>`).join("");
   return side({
-    tittel: `${t.navn} – ${k.navn} – videoer | ${SITE.navn}`,
-    beskrivelse: kort(`${t.navn} i ${k.navn}: ${t.videoer.length} videoer i anbefalt rekkefølge. ${t.beskrivelse}`),
+    tittel: `${t.navn} – gratis videoer i ${k.navn} | ${SITE.navn}`,
+    beskrivelse: kort(`${t.navn} i ${k.navn}: ${t.videoer.length} gratis videoer i anbefalt rekkefølge. ${t.beskrivelse}`),
     sti, aktiv: k.slug, bilde: thumb(t.videoer[0].id),
     jsonld: [smulerLd(ledd), {
       "@type": "ItemList", name: `${t.navn} – ${k.navn}`,
@@ -471,7 +475,7 @@ function omside() {
           <li>Følg videoene i hvert tema i anbefalt rekkefølge, eller bruk søket for å finne akkurat det du trenger.</li>
           <li>Bruk huskelappen for hvert tema når du repeterer formler og begreper.</li>
           <li>Ta quizen etter en video for å sjekke at du har forstått det viktigste.</li>
-          <li>Bruk eksamensmodus for å lage en repetisjonsplan før prøver og eksamen.</li>
+          <li>Bruk <a href="/eksamen/">Øv til eksamen</a> for å lage en repetisjonsplan før prøver og eksamen.</li>
         </ul>
         <p><a class="knapp primar" href="${SITE.youtube}" rel="noopener">Se kanalen på YouTube</a></p>
       </div>
@@ -547,6 +551,77 @@ function videoside(k, t, v, i) {
   });
 }
 
+function privatistside(data) {
+  const k = data.kurs[0]; // Kjemi 1
+  const ledd = [["Forside", "/"], ["For privatister", "/privatist/"]];
+  const antall = k.temaer.reduce((a, t) => a + t.videoer.length, 0);
+  const medVideo = k.temaer.filter((t) => t.videoer.length).length;
+  const temaListe = k.temaer.map((t, i) => {
+    const status = t.videoer.length
+      ? `${t.videoer.length} videoer${t.kommer.length ? ` · ${t.kommer.length} kommer` : ""}`
+      : t.kommer.length ? `${t.kommer.length} kommer snart` : "Kommer";
+    const navn = t.videoer.length || t.kommer.length ? `<a href="/${k.slug}/${t.slug}/">${esc(t.navn)}</a>` : esc(t.navn);
+    return `<li class="${t.videoer.length ? "" : "ikke-klar"}" style="--c:${t.farge}"><span class="nr">${i + 1}</span>${ikon(t.ikon)}<span class="navn">${navn}</span><span class="status">${status}</span></li>`;
+  }).join("");
+  const sporsmal = [
+    ["Koster det noe?", "Nei. Alle videoene, quizene og huskelappene er gratis. Videoene spilles av fra YouTube, så det kan komme reklame i dem."],
+    ["Må jeg lage konto eller logge inn?", "Nei. Det du krysser av som sett, lagres bare i nettleseren på maskinen eller mobilen du bruker."],
+    ["Dekker videoene hele Kjemi 1?", `Ikke ennå. Akkurat nå har ${medVideo} av ${k.temaer.length} temaer videoer. Resten kommer etter hvert. Under ser du hvilke temaer som er klare, og hvilke kompetansemål hvert tema hører til.`],
+    ["Holder det å se videoene?", "Videoene er laget som en støtte. Du lærer mest hvis du også regner oppgaver og øver på å forklare stoffet med egne ord. Siden eksamen er muntlig-praktisk, bør du også øve på å forklare forsøk og hva som skjer i dem."],
+  ];
+  return side({
+    tittel: `Privatisteksamen i Kjemi 1 – gratis videoer | ${SITE.navn}`,
+    beskrivelse: kort(`Skal du ta Kjemi 1 som privatist? Her er ${antall} gratis videoer sortert etter tema og læreplanen, med huskelapper, quiz og en egen repetisjonsplan. Ingen innlogging.`),
+    sti: "/privatist/", aktiv: "privatist",
+    jsonld: [smulerLd(ledd), {
+      "@type": "FAQPage",
+      mainEntity: sporsmal.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })),
+    }],
+    innhold: `${smuler(ledd)}
+    <section class="hero smal">
+      <span class="eyebrow">For privatister</span>
+      <h1>Privatisteksamen i Kjemi 1? Øv gratis her</h1>
+      <p class="ingress">Når du tar faget som privatist, må du lære stoffet på egen hånd. Her finner du ${antall} gratis videoer som går gjennom Kjemi 1 tema for tema, i den rekkefølgen stoffet bygger på hverandre.</p>
+      <ul class="punkter">
+        <li>Gratis</li><li>Ingen konto eller innlogging</li><li>Sortert etter læreplanen</li><li>Huskelapper og quiz</li>
+      </ul>
+      <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/eksamen/">Lag en repetisjonsplan</a></p>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Om eksamen i Kjemi 1</h2>
+      <p>Eksamen i Kjemi 1 er muntlig-praktisk, både for elever og for privatister. Du må altså kunne forklare kjemien muntlig og vise at du forstår praktisk arbeid og forsøk. Hvordan eksamen er lagt opp, kan variere litt mellom fylkene. Les derfor informasjonen fra privatistkontoret i fylket ditt, og se <a href="${k.laereplan.url}" rel="noopener">læreplanen og vurderingsordningen hos Udir</a>.</p>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Slik bruker du siden</h2>
+      <ol class="steg-liste">
+        <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/">Øv til eksamen</a>, velg temaene og sett eksamensdatoen. Da ser du hvor mange videoer du bør se hver dag.</li>
+        <li><strong>Ta ett tema om gangen.</strong> Se videoene i rekkefølge og kryss dem av etter hvert.</li>
+        <li><strong>Sjekk deg selv.</strong> Ta quizen etter videoene, og bruk huskelappen når du repeterer formler og begreper.</li>
+        <li><strong>Øv på å forklare.</strong> Forklar hvert tema høyt med egne ord, slik du må gjøre på en muntlig eksamen.</li>
+      </ol>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Temaene i Kjemi 1</h2>
+      <p>${medVideo} av ${k.temaer.length} temaer har videoer nå. Resten kommer etter hvert.</p>
+      <ol class="tema-status">${temaListe}</ol>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Spørsmål og svar</h2>
+      <div class="faq">${sporsmal.map(([q, a]) => `<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join("")}</div>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Kompetansemålene i Kjemi 1</h2>
+      <p>Dette er målene du blir vurdert etter. Trykk på et tema for å se videoene som hører til. Eleven skal kunne …</p>
+      ${malOversikt(k)}
+    </section>`,
+  });
+}
+
 function eksamensside(data) {
   const k = data.kurs.filter((x) => x.temaer.some((t) => t.videoer.length));
   const chips = k.map((kk) => `<div class="chip-gruppe"><h3>${esc(kk.navn)}</h3><div class="chips">${kk.temaer.map((t) =>
@@ -556,13 +631,13 @@ function eksamensside(data) {
       <ol>${t.videoer.map((v) => `<li data-id="${v.id}">${settKnapp(v.id)}<a href="${v.sti}">${esc(v.tittel)}</a>${v.eksamen ? '<span class="merke">Viktig</span>' : ""}</li>`).join("")}</ol>
     </section>`)).join("");
   return side({
-    tittel: `Eksamensmodus – repeter til kjemieksamen | ${SITE.navn}`,
-    beskrivelse: "Lag din egen repetisjonsplan til eksamen i Kjemi 1: velg temaer, sett eksamensdato og kryss av videoene etter hvert som du ser dem.",
+    tittel: `Øv til eksamen i kjemi – gratis repetisjonsplan | ${SITE.navn}`,
+    beskrivelse: "Lag din egen gratis repetisjonsplan til eksamen i kjemi: velg temaer, sett eksamensdato og kryss av videoene etter hvert som du ser dem. For elever og privatister.",
     sti: "/eksamen/", aktiv: "eksamen",
-    jsonld: [smulerLd([["Forside", "/"], ["Eksamensmodus", "/eksamen/"]])],
-    innhold: `${smuler([["Forside", "/"], ["Eksamensmodus", "/eksamen/"]])}
-    <div class="seksjon-topp"><div><span class="eyebrow">Repetisjon</span><h1>Eksamensmodus</h1></div></div>
-    <p class="ingress">Velg temaene du skal repetere og når du har eksamen. Da får du en liste over videoene og en plan for hvor mange du bør se hver dag.</p>
+    jsonld: [smulerLd([["Forside", "/"], ["Øv til eksamen", "/eksamen/"]])],
+    innhold: `${smuler([["Forside", "/"], ["Øv til eksamen", "/eksamen/"]])}
+    <div class="seksjon-topp"><div><span class="eyebrow">Repetisjon</span><h1>Øv til eksamen</h1></div></div>
+    <p class="ingress">Velg temaene du skal repetere og når du har eksamen. Da får du en liste over videoene og en plan for hvor mange du bør se hver dag. Tar du faget som privatist? <a href="/privatist/">Les mer her</a>.</p>
     <div class="eksamen" id="eksamen">
       <div class="panel">
         <div><h2 class="steg">1. Velg temaer</h2>${chips}</div>
@@ -635,6 +710,8 @@ async function main() {
   }
   await skriv("eksamen/index.html", eksamensside(data));
   sider.push("/eksamen/");
+  await skriv("privatist/index.html", privatistside(data));
+  sider.push("/privatist/");
   await skriv("om/index.html", omside());
   sider.push("/om/");
   if (SITE.bilde) await cp(path.join("src", path.basename(SITE.bilde)), path.join(OUT, path.basename(SITE.bilde)));
