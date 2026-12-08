@@ -22,6 +22,13 @@ Alt innhold ligger i regnearket. Hver rad er én video:
 | publisert | Datoen videoen ble lagt ut, som ÅÅÅÅ-MM-DD. Google trenger denne for å vise videoen med bilde i søket. | 2024-09-15 |
 | stikkord | Ord elevene kan søke på | mol, stoffmengde |
 
+### Planlagte videoer
+
+Du kan legge inn videoer som ikke er ute ennå. De vises i temalisten som «Kommer snart», men får ingen egen side og kommer ikke med i søket eller hos Google.
+
+- **Uten lenke:** Skriv bare tittel, tema og rekkefølge. Videoen vises som «Kommer snart».
+- **Med lenke og en dato fram i tid i «publisert»:** Videoen vises som «Kommer 15. januar 2027». Den blir en vanlig video ved første oppdatering (Trigger deploy) på eller etter den datoen. Siden oppdaterer seg ikke av seg selv.
+
 Temaer i Kjemi 1: Atomer og periodesystemet, Sterke og svake bindinger, Kjemiske reaksjoner, Støkiometri, Termokjemi, Likevekter, Syrer og baser, Organisk kjemi, Miljøanalyse.
 
 Nye temaer og Kjemi 2-temaer legges til i `config.mjs`.

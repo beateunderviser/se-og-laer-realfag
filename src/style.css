@@ -316,3 +316,10 @@ details.quiz.fremhevet > summary { animation: blink 1.2s ease 2; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+
+/* Planlagte videoer («Kommer snart») */
+.vkort.kommer { background: transparent; border-style: dashed; }
+.vkort.kommer:hover { border-color: var(--strek); }
+.vkort.kommer h2 { color: var(--dempet); }
+.vkort.kommer .vbilde { display: grid; place-items: center; background: color-mix(in srgb, var(--c) 10%, transparent); color: var(--dempet); font-size: 13px; font-weight: 600; }
+.merke.snart { background: color-mix(in srgb, var(--c) 14%, transparent); color: var(--tekst); }

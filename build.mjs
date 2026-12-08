@@ -101,9 +101,23 @@ async function hentCSV(miljo, fil, kolonne, navn) {
   return readFile(fil, "utf8");
 }
 
+// Datoer fra regnearket kan komme som 2025-01-15, 15.01.2025 eller 15/01/2025. Gjør dem om til ÅÅÅÅ-MM-DD.
+function dato(s) {
+  s = (s || "").trim();
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}`;
+  m = s.match(/^(\d{1,2})[./](\d{1,2})[./](\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return "";
+}
+const DATO_NO = (iso) => new Date(iso + "T12:00").toLocaleDateString("nb-NO", { day: "numeric", month: "long", year: "numeric" });
+// Dagens dato i norsk tid (Netlify bygger i UTC)
+const IDAG = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Oslo" }).format(new Date());
+
 function byggData(rader, huskelapp, quiz) {
   const advarsler = [];
-  const kurs = KURS.map((k) => ({ ...k, temaer: k.temaer.map((t) => ({ ...t, videoer: [] })) }));
+  const planlagteIder = new Set();
+  const kurs = KURS.map((k) => ({ ...k, temaer: k.temaer.map((t) => ({ ...t, videoer: [], kommer: [] })) }));
   rader.forEach((r, i) => {
     const linje = i + 2;
     const k = kurs.find((x) => norm(x.navn) === norm(r.kurs || "Kjemi 1"));
@@ -111,19 +125,27 @@ function byggData(rader, huskelapp, quiz) {
     const t = k.temaer.find((x) => norm(x.navn) === norm(r.tema));
     if (!t) return advarsler.push(`Rad ${linje}: ukjent tema «${r.tema}» (legg det til i config.mjs)`);
     const id = youtubeId(r.youtube || "");
-    if (!id) return advarsler.push(`Rad ${linje}: fant ingen YouTube-lenke`);
-    if (!r.tittel) return advarsler.push(`Rad ${linje}: mangler tittel`);
+    if (!r.tittel) return id ? advarsler.push(`Rad ${linje}: mangler tittel`) : undefined;
+    const publisert = dato(r.publisert);
+    if (r.publisert && !publisert) advarsler.push(`Rad ${linje}: skjønte ikke datoen «${r.publisert}» (skriv ÅÅÅÅ-MM-DD)`);
+    // Planlagt video: ingen lenke ennå, eller publiseringsdato fram i tid
+    if (!id || (publisert && publisert > IDAG)) {
+      if (id) planlagteIder.add(id);
+      t.kommer.push({ tittel: r.tittel, publisert, rekkefolge: parseFloat(r.rekkefolge) || 1000 + i });
+      return;
+    }
     t.videoer.push({
       id, tittel: r.tittel, beskrivelse: r.beskrivelse || "",
       rekkefolge: parseFloat(r.rekkefolge) || 1000 + i,
       stempler: parseStempler(r.tidsstempler || ""),
       eksamen: ja(r.eksamensrelevant || ""),
-      oppgaver: r.oppgaver || "", publisert: r.publisert || "",
+      oppgaver: r.oppgaver || "", publisert,
       stikkord: r.stikkord || "",
     });
   });
   for (const k of kurs) for (const t of k.temaer) {
     t.videoer.sort((a, b) => a.rekkefolge - b.rekkefolge);
+    t.kommer.sort((a, b) => a.rekkefolge - b.rekkefolge);
     const brukt = new Set();
     for (const v of t.videoer) {
       let s = slugify(v.tittel) || v.id, n = 2;
@@ -151,6 +173,7 @@ function byggData(rader, huskelapp, quiz) {
   quiz.forEach((r, i) => {
     const id = youtubeId(r.youtube || "");
     const v = alleVideoer.find((x) => x.id === id);
+    if (!v && planlagteIder.has(id)) return; // quiz til en video som ikke er publisert ennå
     if (!v) return advarsler.push(`Quiz rad ${i + 2}: fant ingen video med lenken «${r.youtube}»`);
     const alt = ["a", "b", "c", "d"].map((x) => r[x]).filter(Boolean);
     const riktig = "abcd".indexOf((r.riktig || "").trim().toLowerCase());
@@ -309,9 +332,11 @@ function kursside(k) {
     });
   }
   const fliser = k.temaer.map((t, i) => {
-    if (!t.videoer.length) return `<div class="flis tom" style="--c:${t.farge}"><span class="nr">${i + 1}</span>${ikon(t.ikon, "ico stor")}<span class="navn">${esc(t.navn)}</span><span class="ant">Kommer</span></div>`;
+    if (!t.videoer.length) return t.kommer.length
+      ? `<a class="flis tom" style="--c:${t.farge}" href="/${k.slug}/${t.slug}/"><span class="nr">${i + 1}</span>${ikon(t.ikon, "ico stor")}<span class="navn">${esc(t.navn)}</span><span class="ant">${t.kommer.length} kommer snart</span></a>`
+      : `<div class="flis tom" style="--c:${t.farge}"><span class="nr">${i + 1}</span>${ikon(t.ikon, "ico stor")}<span class="navn">${esc(t.navn)}</span><span class="ant">Kommer</span></div>`;
     const tids = t.videoer.map((v) => v.id);
-    return `<a class="flis" style="--c:${t.farge}" href="/${k.slug}/${t.slug}/" data-ids="${tids.join(",")}"><span class="nr">${i + 1}</span><span class="ferdig">✓ Fullført</span>${ikon(t.ikon, "ico stor")}<span class="navn">${esc(t.navn)}</span><span class="ant">${t.videoer.length} videoer</span>${fremdrift(tids, false)}</a>`;
+    return `<a class="flis" style="--c:${t.farge}" href="/${k.slug}/${t.slug}/" data-ids="${tids.join(",")}"><span class="nr">${i + 1}</span><span class="ferdig">✓ Fullført</span>${ikon(t.ikon, "ico stor")}<span class="navn">${esc(t.navn)}</span><span class="ant">${t.videoer.length} videoer${t.kommer.length ? ` · ${t.kommer.length} kommer` : ""}</span>${fremdrift(tids, false)}</a>`;
   }).join("");
   const alle = k.temaer.filter((t) => t.videoer.length).map((t) => `<section class="alle-gruppe" style="--c:${t.farge}">
       <h3><a href="/${k.slug}/${t.slug}/">${ikon(t.ikon)}${esc(t.navn)}</a></h3>
@@ -345,6 +370,14 @@ function kursside(k) {
   });
 }
 
+function kommerHtml(t) {
+  return t.kommer.map((v) => `<li class="vkort kommer">
+      <div class="vbilde"><span>Kommer snart</span></div>
+      <div class="vtekst"><h2>${esc(v.tittel)}</h2>
+        <div class="merker"><span class="merke snart">${v.publisert ? `Kommer ${DATO_NO(v.publisert)}` : "Kommer snart"}</span></div></div>
+    </li>`).join("");
+}
+
 function temaside(k, t, nr) {
   const ledd = [["Forside", "/"], [k.navn, `/${k.slug}/`], [t.navn, `/${k.slug}/${t.slug}/`]];
   const sti = `/${k.slug}/${t.slug}/`;
@@ -353,7 +386,8 @@ function temaside(k, t, nr) {
       tittel: `${t.navn} – ${k.navn} | ${SITE.navn}`, beskrivelse: `${t.beskrivelse} Videoer til ${k.navn}.`, sti, aktiv: k.slug,
       jsonld: [smulerLd(ledd)],
       innhold: `${smuler(ledd)}<div class="tema-topp" style="--c:${t.farge}"><div class="tema-ikon">${ikon(t.ikon)}</div><div><span class="eyebrow">Tema ${nr} · ${esc(k.navn)}</span><h1>${esc(t.navn)}</h1></div></div>
-      <p class="ingress">${esc(t.beskrivelse)}</p><p class="ingress">Videoene til dette temaet kommer snart.</p>`,
+      <p class="ingress">${esc(t.beskrivelse)}</p><p class="ingress">Videoene til dette temaet kommer snart.</p>
+      ${t.kommer.length ? `<ol class="vliste" style="--c:${t.farge}">${kommerHtml(t)}</ol>` : ""}`,
     });
   }
   const ids = t.videoer.map((v) => v.id);
@@ -383,7 +417,7 @@ function temaside(k, t, nr) {
         <p><a href="/${k.slug}/${t.slug}/huskelapp/">Åpne huskelappen på egen side for utskrift</a></p>
       </div>
     </details>` : ""}
-    <ol class="vliste" style="--c:${t.farge}">${liste}</ol>
+    <ol class="vliste" style="--c:${t.farge}">${liste}${kommerHtml(t)}</ol>
     <p class="start-her"><a class="knapp primar" href="${t.videoer[0].sti}">Start med første video →</a></p>
     ${malHtml(k, t)}`,
   });
