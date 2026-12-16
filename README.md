@@ -21,6 +21,7 @@ Alt innhold ligger i regnearket. Hver rad er én video:
 | oppgaver | Lenke til oppgaver/fasit (valgfritt) | |
 | publisert | Datoen videoen ble lagt ut, som ÅÅÅÅ-MM-DD. Google trenger denne for å vise videoen med bilde i søket. | 2024-09-15 |
 | stikkord | Ord elevene kan søke på | mol, stoffmengde |
+| oppgavetrening | Område og eventuelt deltema i oppgavetreningen (valgfritt). Flere skilles med semikolon. | salter: Hydrater |
 
 ### Planlagte videoer
 
@@ -69,6 +70,29 @@ Kjøp domenet, for eksempel hos Domeneshop. I Netlify går du til **Domain manag
 - `build.mjs` leser regnearket (eller `data/videoer.csv` hvis `SHEET_CSV_URL` ikke er satt) og lager ferdige HTML-sider i `dist/`. Ingen pakker må installeres.
 - `src/` inneholder stil, JavaScript og ikon.
 - Bygg lokalt: `node build.mjs`, og åpne `dist/` med en enkel webserver.
+
+## Oppgavetrening
+
+Oppgavetreningen ligger på `/oppgavetrening/`. Koden ligger i `src/oppgavetrening/`:
+
+- `kjerne.js` – oppgavegeneratorene, områdene (`AREAS`) og deltemaene (`SUBCATS`)
+- `grensesnitt.js` – visning, runder, resultatside og fokusøving
+- `tabeller.js` – tabellpanelet med verdiene oppgavene bruker
+- `stil.css` – utseendet, som bruker fargene og skriftene fra `style.css`
+
+`build.mjs` setter filene sammen til `oppgavetrening.js` og `oppgavetrening.css`.
+
+**Kobling til temaene:** Et område vises i boksen «Øv på dette temaet» når gruppen i `AREAS` har samme navn som temaet i `config.mjs` (og samme kurs).
+
+**Lenker fra videoer:** Skriv området i kolonnen *oppgavetrening*, og eventuelt deltemaet etter et kolon, for eksempel `salter: Hydrater` eller `stoffmengde`. Er noe skrevet feil, står det en advarsel i byggeloggen med listen over gyldige deltemaer.
+
+**Lenker du kan bruke andre steder:**
+
+| Lenke | Åpner |
+|---|---|
+| `/oppgavetrening/#salter` | Området Salter |
+| `/oppgavetrening/#salter/Hydrater` | Bare deltemaet Hydrater |
+| `/oppgavetrening/#bland/salter,molekyl` | Blandet øving med disse områdene valgt |
 
 ## Formler i huskelapper og quiz
 
