@@ -3,6 +3,7 @@
 import { readFile, writeFile, mkdir, rm, cp } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import path from "node:path";
+import vm from "node:vm";
 import katex from "katex";
 import { SITE, KURS, IKONER } from "./config.mjs";
 
@@ -31,6 +32,27 @@ const tex = (uttrykk, stor = false) => {
 const matte = (s = "") => String(s).split(/(\$[^$]+\$)/g).map((del) => (/^\$[^$]+\$$/.test(del) ? tex(del.slice(1, -1)) : esc(del))).join("");
 
 const norm = (s = "") => s.trim().toLowerCase().replace(/\s+/g, " ");
+
+// ---------- Oppgavetrening ----------
+// Kjernen (oppgavegeneratorene) kjøres her for å hente listen over områder og deltemaer.
+const OT_DIR = "src/oppgavetrening";
+const otKjerne = await readFile(path.join(OT_DIR, "kjerne.js"), "utf8");
+const OT = vm.runInNewContext(otKjerne + "\n;({ AREAS, SUBCATS });");
+const otOmrade = (id) => OT.AREAS.find((a) => a.id === id && !a.soon);
+// Områdene som hører til et tema på nettsiden: samme kurs og samme navn på gruppen som på temaet
+const otForTema = (k, t) => OT.AREAS.filter((a) => !a.soon && (a.course || "Kjemi 1") === k.navn && norm(a.group) === norm(t.navn));
+// «salter: Hydrater; stoffmengde» → [{ id, del }]
+function otLenker(tekst, linje, advarsler) {
+  return String(tekst || "").split(";").map((x) => x.trim()).filter(Boolean).map((x) => {
+    const [id, ...rest] = x.split(":"), del = rest.join(":").trim(), A = otOmrade(id.trim().toLowerCase());
+    if (!A) { advarsler.push(`Rad ${linje}: ukjent område «${id.trim()}» i kolonnen oppgavetrening`); return null; }
+    const liste = OT.SUBCATS[A.id] ? OT.SUBCATS[A.id].order : [];
+    const treff = del ? liste.find((d) => norm(d) === norm(del)) : null;
+    if (del && !treff) { advarsler.push(`Rad ${linje}: ukjent deltema «${del}» i ${A.id} (kan være: ${liste.join(", ")})`); return { id: A.id, tittel: A.title }; }
+    return { id: A.id, del: treff, tittel: A.title };
+  }).filter(Boolean);
+}
+const otHref = (l) => `/oppgavetrening/#${l.id}${l.del ? "/" + encodeURIComponent(l.del) : ""}`;
 
 function parseCSV(text) {
   const rows = [];
@@ -140,6 +162,7 @@ function byggData(rader, huskelapp, quiz) {
       stempler: parseStempler(r.tidsstempler || ""),
       eksamen: ja(r.eksamensrelevant || ""),
       oppgaver: r.oppgaver || "", publisert,
+      ov: otLenker(r.oppgavetrening, linje, advarsler),
       stikkord: r.stikkord || "",
     });
   });
@@ -185,9 +208,9 @@ function byggData(rader, huskelapp, quiz) {
 }
 
 // ---------- Maler ----------
-let CSS_V = "", JS_V = "";
+let CSS_V = "", JS_V = "", OT_CSS_V = "", OT_JS_V = "";
 
-function side({ tittel, beskrivelse, sti, innhold, jsonld = [], bilde, type = "website", aktiv = "" }) {
+function side({ tittel, beskrivelse, sti, innhold, jsonld = [], bilde, type = "website", aktiv = "", hode = "", skript = "" }) {
   const url = SITE.url + sti;
   const ld = jsonld.map((x) => `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...x }).replace(/</g, "\\u003c")}</script>`).join("\n");
   const nav = (href, tekst, key) => `<a href="${href}"${aktiv === key ? ' aria-current="page" class="on"' : ""}>${tekst}</a>`;
@@ -214,6 +237,7 @@ ${bilde ? `<meta property="og:image" content="${bilde}">\n<meta name="twitter:ca
 <link rel="stylesheet" href="/style.css?v=${CSS_V}">
 ${innhold.includes('class="katex"') ? '<link rel="stylesheet" href="/katex/katex.min.css">' : ""}
 ${ld}
+${hode}
 </head>
 <body>
 <a class="skip" href="#innhold">Hopp til innholdet</a>
@@ -223,6 +247,7 @@ ${ld}
     <nav aria-label="Hovedmeny">
       ${nav("/kjemi-1/", "Kjemi 1", "kjemi-1")}
       ${nav("/kjemi-2/", "Kjemi 2", "kjemi-2")}
+      ${nav("/oppgavetrening/", "Oppgavetrening", "oppgavetrening")}
       ${nav("/eksamen/", "Øv til eksamen", "eksamen")}
       ${nav("/om/", "Om", "om")}
     </nav>
@@ -243,6 +268,7 @@ ${innhold}
   </div>
 </footer>
 <script src="/app.js?v=${JS_V}" defer></script>
+${skript}
 </body>
 </html>`;
 }
@@ -315,6 +341,7 @@ function forside(data) {
     <div class="fordeler">
       <div><h3>Sortert etter læreplanen</h3><p>Temaene følger kompetansemålene, og videoene ligger i den rekkefølgen de bygger på hverandre.</p></div>
       <div><h3>Kryss av det du har sett</h3><p>Fremdriften lagres i nettleseren din. Du trenger ingen konto.</p></div>
+      <div><h3>Oppgavetrening</h3><p>Oppgaver i hvert tema som lages på nytt hver gang, med hint, løsning og resultat. <a href="/oppgavetrening/">Start å øve</a></p></div>
       <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/">Lag planen din</a></p></div>
     </div>`,
   });
@@ -382,6 +409,17 @@ function kommerHtml(t) {
     </li>`).join("");
 }
 
+// Boks på temasiden: lenker til oppgavetreningen for temaet
+function ovBoks(k, t) {
+  const omr = otForTema(k, t);
+  if (!omr.length) return "";
+  return `<section class="ov-boks" style="--c:${t.farge}">
+    <div class="ov-topp"><h2>Øv på dette temaet</h2><p>Oppgaver som lages på nytt hver gang, med hint og løsning. Velg nivå 1–3.</p></div>
+    <div class="ov-lenker">${omr.map((a) => `<a href="/oppgavetrening/#${a.id}"><strong>${esc(a.title)}</strong><span>${esc(a.desc)}</span></a>`).join("")}</div>
+    ${omr.length > 1 ? `<p class="ov-blandet"><a href="/oppgavetrening/#bland/${omr.map((a) => a.id).join(",")}">Øv på alle ${omr.length} om hverandre →</a></p>` : ""}
+  </section>`;
+}
+
 function temaside(k, t, nr) {
   const ledd = [["Forside", "/"], [k.navn, `/${k.slug}/`], [t.navn, `/${k.slug}/${t.slug}/`]];
   const sti = `/${k.slug}/${t.slug}/`;
@@ -391,6 +429,7 @@ function temaside(k, t, nr) {
       jsonld: [smulerLd(ledd)],
       innhold: `${smuler(ledd)}<div class="tema-topp" style="--c:${t.farge}"><div class="tema-ikon">${ikon(t.ikon)}</div><div><span class="eyebrow">Tema ${nr} · ${esc(k.navn)}</span><h1>${esc(t.navn)}</h1></div></div>
       <p class="ingress">${esc(t.beskrivelse)}</p><p class="ingress">Videoene til dette temaet kommer snart.</p>
+      ${ovBoks(k, t)}
       ${t.kommer.length ? `<ol class="vliste" style="--c:${t.farge}">${kommerHtml(t)}</ol>` : ""}`,
     });
   }
@@ -421,6 +460,7 @@ function temaside(k, t, nr) {
         <p><a href="/${k.slug}/${t.slug}/huskelapp/">Åpne huskelappen på egen side for utskrift</a></p>
       </div>
     </details>` : ""}
+    ${ovBoks(k, t)}
     <ol class="vliste" style="--c:${t.farge}">${liste}${kommerHtml(t)}</ol>
     <p class="start-her"><a class="knapp primar" href="${t.videoer[0].sti}">Start med første video →</a></p>
     ${malHtml(k, t)}`,
@@ -535,6 +575,7 @@ function videoside(k, t, v, i) {
             </li>`).join("")}</ol>
             <div class="quiz-resultat" hidden><p></p><button type="button" class="knapp quiz-igjen">Prøv igjen</button></div>
           </details>` : ""}
+          ${v.ov.length ? `<section class="blokk ov-video"><h2>Oppgavetrening</h2>${v.ov.map((l) => `<a class="knapp" href="${otHref(l)}">Øv på ${esc((l.del || l.tittel).charAt(0).toLowerCase() + (l.del || l.tittel).slice(1))} →</a>`).join(" ")}</section>` : ""}
           ${v.oppgaver ? `<section class="blokk"><h2>Oppgaver</h2><a class="oppgave" href="${esc(v.oppgaver)}" rel="noopener">Åpne oppgaver til denne videoen</a></section>` : ""}
           <div class="navrad">
             ${forrige ? `<a class="knapp" href="${forrige.sti}" rel="prev">← Forrige</a>` : `<span></span>`}
@@ -653,6 +694,26 @@ function eksamensside(data) {
   });
 }
 
+function oppgavetreningside(data) {
+  const tema = {};
+  for (const k of data.kurs) for (const t of k.temaer) for (const a of otForTema(k, t)) tema[a.id] = { navn: t.navn, url: `/${k.slug}/${t.slug}/` };
+  return side({
+    tittel: `Oppgavetrening i kjemi – Kjemi 1 og Kjemi 2 | ${SITE.navn}`,
+    beskrivelse: "Gratis oppgavetrening i kjemi: navnsetting, støkiometri, pH, likevekt, redoks og organisk kjemi. Oppgavene lages på nytt hver gang, med hint, løsning og resultat.",
+    sti: "/oppgavetrening/", aktiv: "oppgavetrening",
+    hode: `<link rel="stylesheet" href="/oppgavetrening.css?v=${OT_CSS_V}">`,
+    skript: `<script>window.OT_TEMA = ${JSON.stringify(tema).replace(/</g, "\\u003c")};</script>\n<script src="/oppgavetrening.js?v=${OT_JS_V}" defer></script>`,
+    innhold: `<nav class="smuler" id="ot-smuler" aria-label="Brødsmuler" hidden></nav>
+    <div id="ot-topp">
+      ${smuler([["Forside", "/"], ["Oppgavetrening", "/oppgavetrening/"]])}
+      <span class="eyebrow">Kjemi 1 og Kjemi 2</span>
+      <h1>Oppgavetrening</h1>
+      <p class="ingress">Øv så mye du vil. Oppgavene lages på nytt hver gang, og du får hint etter tre feil og løsningen etter fem. Velg antall oppgaver, tid eller endeløs øving, og se resultatet per deltema til slutt.</p>
+    </div>
+    <div id="ot-app"><noscript><p>Oppgavetreningen trenger JavaScript.</p></noscript></div>`,
+  });
+}
+
 function ikkeFunnet() {
   return side({
     tittel: `Fant ikke siden | ${SITE.navn}`, beskrivelse: "Siden finnes ikke.", sti: "/404.html",
@@ -686,6 +747,13 @@ async function main() {
   CSS_V = hash(css); JS_V = hash(js);
   await skriv("style.css", css);
   await skriv("app.js", js);
+  // Oppgavetrening: kjerne + tabeller + grensesnitt i én fil, pakket inn så navnene ikke kolliderer med app.js
+  const otJs = "/* Oppgavetrening – Se og lær realfag */\n(() => {\n" + otKjerne + "\n" +
+    (await readFile(path.join(OT_DIR, "tabeller.js"), "utf8")) + "\n" + (await readFile(path.join(OT_DIR, "grensesnitt.js"), "utf8")) + "\n})();\n";
+  const otCss = await readFile(path.join(OT_DIR, "stil.css"), "utf8");
+  OT_JS_V = hash(otJs); OT_CSS_V = hash(otCss);
+  await skriv("oppgavetrening.js", otJs);
+  await skriv("oppgavetrening.css", otCss);
   await cp("src/favicon.svg", path.join(OUT, "favicon.svg"));
   await cp("node_modules/katex/dist/katex.min.css", path.join(OUT, "katex/katex.min.css"));
   await cp("node_modules/katex/dist/fonts", path.join(OUT, "katex/fonts"), { recursive: true });
@@ -708,6 +776,8 @@ async function main() {
       }
     }
   }
+  await skriv("oppgavetrening/index.html", oppgavetreningside(data));
+  sider.push("/oppgavetrening/");
   await skriv("eksamen/index.html", eksamensside(data));
   sider.push("/eksamen/");
   await skriv("privatist/index.html", privatistside(data));

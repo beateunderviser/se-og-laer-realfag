@@ -347,3 +347,15 @@ details.quiz.fremhevet > summary { animation: blink 1.2s ease 2; }
 .faq summary { cursor: pointer; font-weight: 700; }
 .faq p { margin-top: 8px; color: var(--dempet); }
 .tema-status .ico { font-size: 18px; }
+
+/* Oppgavetrening: boks på temasiden og knapp på videosiden */
+.ov-boks { background: var(--flate); border: 1px solid var(--strek); border-radius: 14px; padding: 18px 20px; margin: 0 0 24px; }
+.ov-topp h2 { font-size: 18px; margin-bottom: 4px; }
+.ov-topp p { color: var(--dempet); font-size: 15px; margin-bottom: 14px; }
+.ov-lenker { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
+.ov-lenker a { display: block; text-decoration: none; color: var(--tekst); border: 1px solid var(--strek); border-left: 4px solid var(--c, var(--aksent)); border-radius: 0 10px 10px 0; padding: 10px 14px; }
+.ov-lenker a:hover { border-color: var(--c, var(--aksent)); }
+.ov-lenker strong { display: block; font-size: 15px; }
+.ov-lenker span { display: block; color: var(--dempet); font-size: 13px; margin-top: 2px; }
+.ov-blandet { margin-top: 12px; font-weight: 600; }
+.ov-video .knapp { margin: 0 8px 8px 0; }
