@@ -197,3 +197,10 @@
 #ot-app .ot-sol td,#ot-app .ot-sol th{text-align:center;padding:4px 6px}
 @media (max-width:600px){#ot-app .ot-tab{top:12px;right:8px;left:8px;bottom:68px;width:auto}}
 @media (max-width:600px){.ot-tabbtn{padding:10px;font-size:0;gap:0}.ot-tabbtn svg{width:20px;height:20px}}
+/* Valgsiden for ett område */
+#ot-app .mixsettings .setdesc{margin:-8px 0 0}
+#ot-app .subsel{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:14px}
+#ot-app .mixopt .fra{margin-left:auto;font-size:.8rem;font-style:normal;color:var(--muted);white-space:nowrap}
+#ot-app .mixopt.na{opacity:.55;cursor:default;background:none;border-style:dashed}
+#ot-app .deltema-liste{font-size:.85rem}
+#ot-app .btn:disabled{opacity:.5;cursor:default}

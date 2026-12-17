@@ -14,8 +14,10 @@ function setTop(crumbs) {                      // crumbs: [[tekst, hash]] – to
   document.title = (crumbs.length ? crumbs[crumbs.length - 1][0] + ' – ' : '') + 'Oppgavetrening i kjemi | Se og lær realfag';
 }
 
-/* Laveste nivå der deltemaet forekommer (prøver noen oppgaver per nivå) */
+/* Laveste nivå der deltemaet forekommer. Regnes ut av build.mjs; ellers prøves noen oppgaver per nivå. */
+const OT_NIVA = window.OT_NIVA || {};
 function lowestLevel(A, cat) {
+  if (OT_NIVA[A.id] && OT_NIVA[A.id][cat]) return OT_NIVA[A.id][cat];
   for (let L = 1; L <= 3; L++) for (let i = 0; i < 40; i++) {
     LASTCAT = null; const t = A.gen(L, { dir: 'mix', method: 'begge' });
     if (taskCat(A.id, t, L) === cat) return L;
@@ -45,6 +47,7 @@ function route() {
   const parts = location.hash.slice(1).split('/'), id = decodeURIComponent(parts[0] || ''), extra = decodeURIComponent(parts.slice(1).join('/'));
   clearInterval(state.sessTimer); state.sess = null;
   if (id !== 'bland-okt') { state.mix = null; state.focus = null; }
+  if (id !== 'bland' && id !== 'bland-okt' && !AREAS.some(a => a.id === id && !a.soon)) { renderHome(); return; }
   if (id === 'bland') {
     if (extra) {                                  // #bland/salter,molekyl – forhåndsvalgte temaer
       const ids = extra.split(',').filter(x => AREAS.some(a => a.id === x && !a.soon));
@@ -54,13 +57,12 @@ function route() {
   }
   if (id === 'bland-okt') { if (state.mixSel && state.mixSel.areas.size) startMix(); else location.hash = 'bland'; return; }
   const A = AREAS.find(a => a.id === id && !a.soon);
-  if (!A) { renderHome(); return; }
-  if (state.area !== id) { state.area = id; state.level = 1; }
-  if (extra && SUBCATS[id] && SUBCATS[id].order.includes(extra)) {   // #salter/Hydrater – bare ett deltema
-    state.focus = { [id]: [extra] };
-    state.level = lowestLevel(A, extra);
+  if (extra === 'start') {                       // #salter/start – øvingen med valgene fra valgsiden
+    if (state.setup && state.setup.id === id) startArea(); else location.hash = id;
+    return;
   }
-  renderMain(); startRound(); window.scrollTo(0, 0);
+  const only = extra && SUBCATS[id] && SUBCATS[id].order.includes(extra) ? extra : null;   // #salter/Hydrater – bare ett deltema
+  renderAreaSetup(A, only);
 }
 window.addEventListener('hashchange', route);
 
@@ -90,50 +92,93 @@ const CARD_HTML = `
     </div>
     <div class="score" id="score"></div>`;
 
-function renderMain() {
-  { const A0 = AREAS.find(a => a.id === state.area); setTop([[A0.title, A0.id]]); }
-  const A = AREAS.find(a => a.id === state.area);
-  const levelBtns = A.levels.map((_, i) => `<button data-lvl="${i + 1}" class="${state.level === i + 1 ? 'active' : ''}">Nivå ${i + 1}</button>`).join('');
-  let extra = '';
-  if (A.type === 'naming') {
-    extra = `<div class="ctl"><span class="ctl-label">Retning</span><div class="seg" id="dirSeg">
-      <button data-dir="nf" class="${state.dir === 'nf' ? 'active' : ''}">Navn → formel</button>
-      <button data-dir="fn" class="${state.dir === 'fn' ? 'active' : ''}">Formel → navn</button>
-      <button data-dir="mix" class="${state.dir === 'mix' ? 'active' : ''}">Blandet</button></div></div>`;
-  } else if (A.type === 'enth') {
-    extra = `<div class="ctl"><span class="ctl-label">Metode</span><div class="seg" id="methSeg">
-      <button data-m="bind" class="${state.method === 'bind' ? 'active' : ''}">Bindingsentalpi</button>
-      <button data-m="dann" class="${state.method === 'dann' ? 'active' : ''}">Dannelsesentalpi</button>
-      <button data-m="begge" class="${state.method === 'begge' ? 'active' : ''}">Begge</button></div></div>`;
-  } else if (A.type === 'calc') {
-    extra = `<label class="toggle"><input type="checkbox" id="strict" ${STRICT ? 'checked' : ''}> Streng modus: krev riktig antall gjeldende siffer</label>`;
+const DIRS = { nf: 'Navn → formel', fn: 'Formel → navn', mix: 'Blandet' };
+const lagret = () => { try { return JSON.parse(localStorage.getItem('sl-ot')) || {}; } catch { return {}; } };
+
+/* Valgsiden for ett område: nivå, lengde, modus og deltemaer før man starter */
+function renderAreaSetup(A, only) {
+  state.task = null; state.done = false;
+  setTop([[A.title, A.id]]);
+  const S0 = SUBCATS[A.id], subs = S0 && !S0.byLevel ? S0.order : null, niv = OT_NIVA[A.id] || {};
+  const lvlOf = c => niv[c] || 1;
+  let S = state.setup;
+  if (!S || S.id !== A.id || only) {
+    const g = lagret()[A.id] || {};
+    S = state.setup = { id: A.id, level: g.level || 1, lenIdx: g.lenIdx ?? 6, dir: g.dir || 'mix', cats: new Set(subs || []) };
+    if (only) { S.cats = new Set([only]); S.level = lvlOf(only); }
   }
-  $('#ot-app').innerHTML = `
-    <button class="back" id="backBtn">← Alle områder</button>
-    <div class="mixhead"><h2 class="area">${A.title}</h2><span class="mixprog" id="prog"></span></div>
-    <div class="controls">
-      <div class="ctl"><span class="ctl-label">Vanskelighetsgrad</span><div class="seg" id="lvlSeg">${levelBtns}</div></div>
-      <div class="ctl"><span class="ctl-label">Lengde</span><div class="seg segwrap" id="lenSeg">${MIX_LEN.map((m, i) => `<button data-i="${i}" class="${state.lenIdx === i ? 'active' : ''}">${m[2]}</button>`).join('')}</div></div>
+  let extra = '';
+  if (A.type === 'naming') extra = `<div class="ctl"><span class="ctl-label">Retning</span><div class="seg segwrap" id="dirSeg">${Object.entries(DIRS).map(([k, l]) => `<button data-dir="${k}" class="${S.dir === k ? 'active' : ''}">${l}</button>`).join('')}</div></div>`;
+  else if (A.type === 'calc' || A.type === 'enth') extra = `<label class="toggle"><input type="checkbox" id="strict" ${STRICT ? 'checked' : ''}> Streng modus: krev riktig antall gjeldende siffer</label>`;
+  $('#ot-app').innerHTML = `<button class="back" id="backBtn">← Alle områder</button>
+    <h2 class="area">${A.title}</h2>
+    <p class="leveldesc">Velg hvordan du vil øve, og trykk «Start øving».</p>
+    <div class="card mixsettings">
+      <div class="ctl"><span class="ctl-label">Vanskelighetsgrad</span><div class="seg" id="lvlSeg">${A.levels.map((_, i) => `<button data-lvl="${i + 1}">Nivå ${i + 1}</button>`).join('')}</div></div>
+      <p class="leveldesc setdesc" id="lvlDesc"></p>
+      <div class="ctl"><span class="ctl-label">Lengde</span><div class="seg segwrap" id="lenSeg">${MIX_LEN.map((m, i) => `<button data-i="${i}" class="${S.lenIdx === i ? 'active' : ''}">${m[2]}</button>`).join('')}</div></div>
       ${extra}
+      ${subs ? `<div class="subsel"><div class="ctl"><span class="ctl-label">Deltemaer</span><button class="linkbtn" data-all="1">Velg alle</button> · <button class="linkbtn" data-all="0">Fjern alle</button></div>
+        <div class="mixgrid" id="subGrid">${subs.map(c => `<label class="mixopt"><input type="checkbox" value="${esc(c)}"> <span>${c}</span><em class="fra"></em></label>`).join('')}</div></div>` : ''}
     </div>
-    <p class="leveldesc">${A.levels[state.level - 1]}${state.level > 1 ? ' – blandet med oppgaver fra lavere nivå' : ''}</p>
-    ${focusBar()}
-    ${CARD_HTML}
+    <div class="mixstart"><button class="btn" id="goBtn">Start øving</button><span id="goCount" class="ctl-label"></span></div>
     ${OT_TEMA[A.id] ? `<p class="ot-video"><a href="${OT_TEMA[A.id].url}">Se videoene om ${OT_TEMA[A.id].navn.toLowerCase()} →</a></p>` : ''}`;
 
-  /* Ny innstilling gir ny runde – har man gjort oppgaver, vises resultatet først */
-  const change = fn => () => {
-    const had = state.sess && state.sess.count > 0;
-    fn();
-    if (had) renderSummary(true); else { renderMain(); startRound(); }
+  const boxes = () => [...document.querySelectorAll('#subGrid input')];
+  const avail = () => subs ? subs.filter(c => lvlOf(c) <= S.level) : [];
+  const valgt = () => avail().filter(c => S.cats.has(c));
+  const sync = () => {
+    $('#lvlSeg').querySelectorAll('button').forEach(b => b.classList.toggle('active', +b.dataset.lvl === S.level));
+    $('#lvlDesc').textContent = A.levels[S.level - 1] + (S.level > 1 ? ' – blandet med oppgaver fra lavere nivå' : '');
+    boxes().forEach(x => {
+      const L = lvlOf(x.value), ok = L <= S.level;
+      x.checked = ok && S.cats.has(x.value); x.disabled = !ok;
+      x.closest('.mixopt').classList.toggle('na', !ok);
+      x.closest('.mixopt').querySelector('.fra').textContent = ok ? '' : `fra nivå ${L}`;
+    });
+    if (subs) {
+      const n = valgt().length, m = avail().length;
+      $('#goCount').textContent = n ? (n === m ? (m === 1 ? `1 deltema på nivå ${S.level}` : `Alle ${m} deltemaer på nivå ${S.level}`) : `${n} av ${m} deltemaer valgt`) : 'Velg minst ett deltema';
+      $('#goBtn').disabled = !n;
+    }
   };
-  $('#lvlSeg').querySelectorAll('button').forEach(b => b.onclick = change(() => { state.level = +b.dataset.lvl; }));
-  $('#lenSeg').querySelectorAll('button').forEach(b => b.onclick = change(() => { state.lenIdx = +b.dataset.i; }));
-  if ($('#methSeg')) $('#methSeg').querySelectorAll('button').forEach(b => b.onclick = change(() => { state.method = b.dataset.m; }));
-  if ($('#dirSeg')) $('#dirSeg').querySelectorAll('button').forEach(b => b.onclick = change(() => { state.dir = b.dataset.dir; }));
-  if ($('#strict')) $('#strict').onchange = e => { STRICT = e.target.checked; $('#inp').focus(); };
+  $('#lvlSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.level = +b.dataset.lvl; sync(); });
+  $('#lenSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.lenIdx = +b.dataset.i; $('#lenSeg').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); });
+  if ($('#dirSeg')) $('#dirSeg').querySelectorAll('button').forEach(b => b.onclick = () => { S.dir = b.dataset.dir; $('#dirSeg').querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); });
+  if ($('#strict')) $('#strict').onchange = e => { STRICT = e.target.checked; };
+  boxes().forEach(x => x.onchange = () => { x.checked ? S.cats.add(x.value) : S.cats.delete(x.value); sync(); });
+  document.querySelectorAll('[data-all]').forEach(b => b.onclick = () => { S.cats = new Set(b.dataset.all === '1' ? subs : []); sync(); });
   $('#backBtn').onclick = () => { location.hash = ''; };
-  if ($('#focusOff')) $('#focusOff').onclick = change(() => { state.focus = null; });
+  $('#goBtn').onclick = () => {
+    const v = valgt();
+    S.focus = subs && v.length < avail().length ? { [A.id]: v } : null;
+    try { const g = lagret(); g[A.id] = { level: S.level, lenIdx: S.lenIdx, dir: S.dir }; localStorage.setItem('sl-ot', JSON.stringify(g)); } catch {}
+    if (location.hash === '#' + A.id + '/start') startArea(); else location.hash = A.id + '/start';
+  };
+  sync(); window.scrollTo(0, 0);
+}
+
+function startArea() {
+  const S = state.setup;
+  state.area = S.id; state.level = S.level; state.lenIdx = S.lenIdx; state.dir = S.dir; state.method = 'begge';
+  state.focus = S.focus;
+  renderMain(); startRound(); window.scrollTo(0, 0);
+}
+
+function renderMain() {
+  const A = AREAS.find(a => a.id === state.area);
+  setTop([[A.title, A.id], ['Øving', A.id + '/start']]);
+  const f = state.focus && state.focus[A.id];
+  const info = [`Nivå ${state.level}`, MIX_LEN[state.lenIdx][2]];
+  if (A.type === 'naming') info.push(DIRS[state.dir]);
+  if (f) info.push(f.length === 1 ? f[0] : `${f.length} deltemaer`);
+  $('#ot-app').innerHTML = `
+    <button class="back" id="backBtn">← Avslutt</button>
+    <div class="mixhead"><h2 class="area">${A.title}</h2><span class="mixprog" id="prog"></span></div>
+    <p class="leveldesc">${info.join(' · ')}${f && f.length > 1 ? `<br><span class="deltema-liste">${f.join(', ')}</span>` : ''}</p>
+    ${CARD_HTML}
+    ${OT_TEMA[A.id] ? `<p class="ot-video"><a href="${OT_TEMA[A.id].url}">Se videoene om ${OT_TEMA[A.id].navn.toLowerCase()} →</a></p>` : ''}`;
+  $('#backBtn').onclick = () => { if (state.sess && state.sess.count) renderSummary(); else location.hash = A.id; };
   wireCard();
   updateScore();
 }
@@ -516,7 +561,7 @@ function renderSummary(changed) {
     <p class="mixadvice">${advice}</p>` : '<p class="mixtotal">Du svarte ikke på noen oppgaver i denne runden.</p>') +
     (hasFocus ? `<p class="leveldesc">«Øv mer på det du bommet på» gir en ny runde med bare de deltemaene der du trengte hint eller måtte se fasit: <b>${[...new Set(Object.values(focus).flat())].join(', ')}</b>.</p>` : '') +
     (isMix ? `<div class="next">${focusBtn}<button class="btn ${hasFocus ? 'ghost' : ''}" id="againBtn">Øv på nytt med samme valg</button><button class="btn ghost" id="editBtn">Endre valg</button></div>`
-           : `<div class="next">${focusBtn}<button class="btn ${hasFocus ? 'ghost' : ''}" id="againBtn">${changed ? 'Start ny runde' : 'Øv på nytt'}</button><button class="btn ghost" id="editBtn">Alle områder</button></div>`) +
+           : `<div class="next">${focusBtn}<button class="btn ${hasFocus ? 'ghost' : ''}" id="againBtn">Øv på nytt med samme valg</button><button class="btn ghost" id="editBtn">Endre innstillinger</button></div>`) +
     `</div>`;
   $('#backBtn').onclick = () => { location.hash = ''; };
   document.querySelectorAll('tr.expand').forEach(tr => tr.onclick = () => {
@@ -528,8 +573,8 @@ function renderSummary(changed) {
     $('#editBtn').onclick = () => { location.hash = 'bland'; };
     if (hasFocus) $('#focusBtn').onclick = () => { state.focus = focus; startMix(); };
   } else {
-    $('#againBtn').onclick = () => { if (!changed) state.focus = null; renderMain(); startRound(); window.scrollTo(0, 0); };
-    $('#editBtn').onclick = () => { location.hash = ''; };
+    $('#againBtn').onclick = () => { startArea(); };
+    $('#editBtn').onclick = () => { location.hash = A.id; };
     if (hasFocus) $('#focusBtn').onclick = () => { state.focus = focus; renderMain(); startRound(); window.scrollTo(0, 0); };
   }
   (hasFocus ? $('#focusBtn') : $('#againBtn')).focus();

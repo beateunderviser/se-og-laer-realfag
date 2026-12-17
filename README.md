@@ -80,7 +80,7 @@ Oppgavetreningen ligger på `/oppgavetrening/`. Koden ligger i `src/oppgavetreni
 - `tabeller.js` – tabellpanelet med verdiene oppgavene bruker
 - `stil.css` – utseendet, som bruker fargene og skriftene fra `style.css`
 
-`build.mjs` setter filene sammen til `oppgavetrening.js` og `oppgavetrening.css`.
+`build.mjs` setter filene sammen til `oppgavetrening.js` og `oppgavetrening.css`. Den finner også laveste nivå for hvert deltema ved å lage noen hundre oppgaver per nivå, slik at valgsiden kan vise deltemaer som ikke finnes på valgt nivå som grå («fra nivå 2»).
 
 **Kobling til temaene:** Et område vises i boksen «Øv på dette temaet» når gruppen i `AREAS` har samme navn som temaet i `config.mjs` (og samme kurs).
 
@@ -90,8 +90,8 @@ Oppgavetreningen ligger på `/oppgavetrening/`. Koden ligger i `src/oppgavetreni
 
 | Lenke | Åpner |
 |---|---|
-| `/oppgavetrening/#salter` | Området Salter |
-| `/oppgavetrening/#salter/Hydrater` | Bare deltemaet Hydrater |
+| `/oppgavetrening/#salter` | Valgsiden for Salter (nivå, lengde, retning og deltemaer) |
+| `/oppgavetrening/#salter/Hydrater` | Valgsiden med bare deltemaet Hydrater valgt, på laveste nivå der det finnes |
 | `/oppgavetrening/#bland/salter,molekyl` | Blandet øving med disse områdene valgt |
 
 ## Huskelapper

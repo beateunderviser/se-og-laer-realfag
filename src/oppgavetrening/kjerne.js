@@ -5498,7 +5498,7 @@ const AREAS = [
    oppgaven (t) og nivået oppgaven ble laget på (L).
    ========================================================= */
 let LASTCAT = null;
-const byLevel = names => ({ order: names, f: (P, t, L) => names[L - 1] });
+const byLevel = names => ({ order: names, byLevel: true, f: (P, t, L) => names[L - 1] });
 const fromGen = order => ({ order, f: () => LASTCAT });
 const SUBCATS = {
   salter: fromGen(['Metaller med fast ladning', 'Sammensatte ioner', 'Innskuddsmetaller', 'Hydrater']),

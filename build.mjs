@@ -38,7 +38,23 @@ const norm = (s = "") => s.trim().toLowerCase().replace(/\s+/g, " ");
 // Kjernen (oppgavegeneratorene) kjøres her for å hente listen over områder og deltemaer.
 const OT_DIR = "src/oppgavetrening";
 const otKjerne = await readFile(path.join(OT_DIR, "kjerne.js"), "utf8");
-const OT = vm.runInNewContext(otKjerne + "\n;({ AREAS, SUBCATS });");
+const OT = vm.runInNewContext(otKjerne + "\n;({ AREAS, SUBCATS, taskCat, nullstill: () => { LASTCAT = null; } });");
+// Laveste nivå der hvert deltema forekommer. Valgsiden viser deltemaer på høyere nivå som grå («fra nivå 2»).
+function otNivaer() {
+  const ut = {};
+  for (const A of OT.AREAS) {
+    const S = OT.SUBCATS[A.id];
+    if (A.soon || !S || S.byLevel) continue;
+    const min = {};
+    for (let L = 1; L <= 3; L++) for (let i = 0; i < 300; i++) {
+      OT.nullstill();
+      const c = OT.taskCat(A.id, A.gen(L, { dir: "mix", method: "begge" }), L);
+      if (!(c in min)) min[c] = L;
+    }
+    ut[A.id] = Object.fromEntries(S.order.map((c) => [c, min[c] || 1]));
+  }
+  return ut;
+}
 const otOmrade = (id) => OT.AREAS.find((a) => a.id === id && !a.soon);
 // Områdene som hører til et tema på nettsiden: samme kurs og samme navn på gruppen som på temaet
 const otForTema = (k, t) => OT.AREAS.filter((a) => !a.soon && (a.course || "Kjemi 1") === k.navn && norm(a.group) === norm(t.navn));
@@ -864,13 +880,13 @@ function oppgavetreningside(data) {
     beskrivelse: "Gratis oppgavetrening i kjemi: navnsetting, støkiometri, pH, likevekt, redoks og organisk kjemi. Oppgavene lages på nytt hver gang, med hint, løsning og resultat.",
     sti: "/oppgavetrening/", aktiv: "oppgavetrening",
     hode: `<link rel="stylesheet" href="/oppgavetrening.css?v=${OT_CSS_V}">`,
-    skript: `<script>window.OT_TEMA = ${JSON.stringify(tema).replace(/</g, "\\u003c")};</script>\n<script src="/oppgavetrening.js?v=${OT_JS_V}" defer></script>`,
+    skript: `<script>window.OT_TEMA = ${JSON.stringify(tema).replace(/</g, "\\u003c")};\nwindow.OT_NIVA = ${JSON.stringify(otNivaer()).replace(/</g, "\\u003c")};</script>\n<script src="/oppgavetrening.js?v=${OT_JS_V}" defer></script>`,
     innhold: `<nav class="smuler" id="ot-smuler" aria-label="Brødsmuler" hidden></nav>
     <div id="ot-topp">
       ${smuler([["Forside", "/"], ["Oppgavetrening", "/oppgavetrening/"]])}
       <span class="eyebrow">Kjemi 1 og Kjemi 2</span>
       <h1>Oppgavetrening</h1>
-      <p class="ingress">Øv så mye du vil. Oppgavene lages på nytt hver gang, og du får hint etter tre feil og løsningen etter fem. Velg antall oppgaver, tid eller endeløs øving, og se resultatet per deltema til slutt.</p>
+      <p class="ingress">Øv så mye du vil. Oppgavene lages på nytt hver gang, og du får hint etter tre feil og løsningen etter fem. Velg nivå, lengde og deltemaer før du starter, og se resultatet per deltema til slutt.</p>
     </div>
     <div id="ot-app"><noscript><p>Oppgavetreningen trenger JavaScript.</p></noscript></div>`,
   });
