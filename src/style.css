@@ -365,3 +365,22 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
   .plakat h1 { font-size: 54pt; }
   .plakat-qr { width: 95mm; }
 }
+
+/* Øv til muntlig eksamen */
+.nivaer { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.niva { border: 1px solid var(--strek); border-top: 3px solid var(--nf); border-radius: 10px; padding: 12px 14px; background: var(--flate); }
+.niva-grunnleggende { --nf: #2E8B57; } .niva-middels { --nf: #C28A00; } .niva-hoy { --nf: #B03A2E; }
+.niva h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--nf); margin: 0 0 8px; }
+.niva ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
+.forsok-tittel { font-size: 15px; margin: 18px 0 8px; }
+.forsok { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; max-width: 80ch; }
+.muntlig-meny { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
+.muntlig-meny a { text-decoration: none; }
+.muntlig-tema { margin-top: 36px; scroll-margin-top: 90px; }
+.muntlig-tema h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 12px; }
+.muntlig-tema h2 .ico { color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
+.muntlig-tema h2 a { color: var(--tekst); text-decoration: none; }
+.muntlig-tema > p { color: var(--dempet); max-width: 75ch; margin-bottom: 12px; }
+.muntlig-videoer { margin-top: 10px; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .niva-grunnleggende { --nf: #5FC98E; } :root:not([data-theme="light"]) .niva-middels { --nf: #E5B53A; } :root:not([data-theme="light"]) .niva-hoy { --nf: #E8776B; } }
+.muntlig-meny a.chip { color: var(--tekst); }

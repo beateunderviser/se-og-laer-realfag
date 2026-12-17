@@ -109,6 +109,19 @@ Huskelappene ligger i fanen **huskelapp** i regnearket. Hver rad er én formel, 
 
 Rekkefølgen i fanen er rekkefølgen på siden. Endringer kommer ut ved neste Trigger deploy. `data/huskelapp.csv` er bare en reservekopi.
 
+## Øv til muntlig eksamen
+
+Spørsmålene og forsøkene på `/muntlig-eksamen/` og i boksen på temasidene ligger i `data/muntlig.csv`. De kan flyttes til en egen fane i regnearket (sett da `MUNTLIG_CSV_URL` i `netlify.toml`).
+
+| Kolonne | Hva du skriver |
+|---|---|
+| kurs | Kjemi 1 |
+| tema | Temaet, eller «Praktisk arbeid» for spørsmål som gjelder hele kurset |
+| type | spørsmål eller forsøk |
+| niva | grunnleggende, middels eller høy (bare for spørsmål) |
+| tekst | Spørsmålet, eller navnet på forsøket |
+| forklaring | For forsøk: hva eleven bør kunne forklare |
+
 ## Formler i huskelapper
 
 Formler skrives med LaTeX, et vanlig språk for matematikk:
