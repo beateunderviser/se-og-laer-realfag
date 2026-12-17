@@ -454,7 +454,7 @@ function temaside(k, t, nr) {
     innhold: `${smuler(ledd)}
     <div class="tema-topp" style="--c:${t.farge}"><div class="tema-ikon">${ikon(t.ikon)}</div><div><span class="eyebrow">Tema ${nr} · ${esc(k.navn)} · ${t.videoer.length} videoer</span><h1>${esc(t.navn)}</h1></div></div>
     <div class="tema-intro"><p class="ingress">${esc(t.beskrivelse)}</p><div class="tema-fremdrift">${fremdrift(ids)}</div></div>
-    ${t.huskelapp.length ? `<details class="huskelapp" style="--c:${t.farge}" open>
+    ${t.huskelapp.length ? `<details class="huskelapp" style="--c:${t.farge}">
       <summary><span>Huskelapp</span><span class="dempet">Formler og begreper i ${esc(t.navn)}</span></summary>
       <div class="huskelapp-innhold">${huskelappHtml(t)}
         <p><a href="/${k.slug}/${t.slug}/huskelapp/">Åpne huskelappen på egen side for utskrift</a></p>
