@@ -322,7 +322,7 @@ function forside(data) {
     return `<a class="kurs-kort" href="/${k.slug}/">
       <span class="eyebrow">Kurs</span><h2>${esc(k.navn)}</h2>
       <div class="mini">${k.temaer.map((t) => `<span style="--c:${t.farge}" class="${t.videoer.length ? "" : "tom"}" title="${esc(t.navn)}">${ikon(t.ikon)}</span>`).join("")}</div>
-      <p class="meta">${ids.length} videoer · ${med} av ${k.temaer.length} temaer</p>
+      <p class="meta">${ids.length} videoer · ${med === k.temaer.length ? `${med} temaer` : `${med} av ${k.temaer.length} temaer`}</p>
       ${fremdrift(ids)}
     </a>`;
   }).join("");
@@ -596,7 +596,6 @@ function privatistside(data) {
   const k = data.kurs[0]; // Kjemi 1
   const ledd = [["Forside", "/"], ["For privatister", "/privatist/"]];
   const antall = k.temaer.reduce((a, t) => a + t.videoer.length, 0);
-  const medVideo = k.temaer.filter((t) => t.videoer.length).length;
   const temaListe = k.temaer.map((t, i) => {
     const status = t.videoer.length
       ? `${t.videoer.length} videoer${t.kommer.length ? ` · ${t.kommer.length} kommer` : ""}`
@@ -607,7 +606,7 @@ function privatistside(data) {
   const sporsmal = [
     ["Koster det noe?", "Nei. Alle videoene, quizene og huskelappene er gratis. Videoene spilles av fra YouTube, så det kan komme reklame i dem."],
     ["Må jeg lage konto eller logge inn?", "Nei. Det du krysser av som sett, lagres bare i nettleseren på maskinen eller mobilen du bruker."],
-    ["Dekker videoene hele Kjemi 1?", `Ikke ennå. Akkurat nå har ${medVideo} av ${k.temaer.length} temaer videoer. Resten kommer etter hvert. Under ser du hvilke temaer som er klare, og hvilke kompetansemål hvert tema hører til.`],
+    ["Dekker videoene hele Kjemi 1?", "Ja. Videoene går gjennom alle temaene i Kjemi 1, i den rekkefølgen stoffet bygger på hverandre. Under ser du temaene og hvilke kompetansemål hvert tema hører til."],
     ["Holder det å se videoene?", "Videoene er laget som en støtte. Du lærer mest hvis du også regner oppgaver og øver på å forklare stoffet med egne ord. Siden eksamen er muntlig-praktisk, bør du også øve på å forklare forsøk og hva som skjer i dem."],
   ];
   return side({
@@ -646,7 +645,7 @@ function privatistside(data) {
 
     <section class="blokk-seksjon">
       <h2>Temaene i Kjemi 1</h2>
-      <p>${medVideo} av ${k.temaer.length} temaer har videoer nå. Resten kommer etter hvert.</p>
+      <p>Kjemi 1 har ${k.temaer.length} temaer. Trykk på et tema for å se videoene.</p>
       <ol class="tema-status">${temaListe}</ol>
     </section>
 
