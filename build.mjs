@@ -179,7 +179,6 @@ function byggData(rader, huskelapp, muntlig = []) {
       v.sti = `/${k.slug}/${t.slug}/${s}/`;
     }
     t.huskelapp = [];
-    t.muntlig = tomMuntlig();
   }
 
   // Huskelapp: én rad per formel, begrep eller tips
@@ -192,18 +191,20 @@ function byggData(rader, huskelapp, muntlig = []) {
     t.huskelapp.push({ type, tittel: r.tittel, innhold: r.innhold, forklaring: r.forklaring || "" });
   });
 
-  // Muntlig eksamen: øvingsspørsmål på tre nivåer og forsøk, per tema.
-  // Temaet «Praktisk arbeid» gjelder hele kurset og legges på kurset.
-  for (const k of kurs) k.praktisk = tomMuntlig();
+  // Muntlig eksamen: én rad per spørsmål eller forsøk. Temaet «Praktisk arbeid» gjelder hele kurset.
+  // Spørsmål med samme «gruppe» i samme tema holdes sammen i treneren.
+  for (const k of kurs) k.muntlig = [];
   muntlig.forEach((r, i) => {
     const k = kurs.find((x) => norm(x.navn) === norm(r.kurs || "Kjemi 1"));
     if (!k) return advarsler.push(`Muntlig rad ${i + 2}: ukjent kurs «${r.kurs}»`);
-    const mal = /praktisk/i.test(r.tema || "") ? k.praktisk : k.temaer.find((x) => norm(x.navn) === norm(r.tema))?.muntlig;
-    if (!mal) return advarsler.push(`Muntlig rad ${i + 2}: ukjent tema «${r.tema}»`);
+    const praktisk = /praktisk/i.test(r.tema || "");
+    const t = praktisk ? PRAKTISK : k.temaer.find((x) => norm(x.navn) === norm(r.tema));
+    if (!t) return advarsler.push(`Muntlig rad ${i + 2}: ukjent tema «${r.tema}»`);
     if (!r.tekst) return;
-    if (/fors/i.test(r.type || "")) return mal.forsok.push({ navn: r.tekst, forklaring: r.forklaring || "" });
-    const niva = /h/i.test((r.niva || "")[0] || "") ? "hoy" : /^m/i.test(r.niva || "") ? "middels" : "grunnleggende";
-    mal[niva].push(r.tekst);
+    const forsok = /fors/i.test(r.type || "");
+    const niva = forsok ? "" : /^h/i.test(r.niva || "") ? "h" : /^m/i.test(r.niva || "") ? "m" : "g";
+    const html = forsok ? `<span class="fors-navn">Forklar forsøket: ${esc(r.tekst)}</span>${r.forklaring ? ` ${matte(r.forklaring)}` : ""}` : matte(r.tekst);
+    k.muntlig.push({ t: t.slug, n: niva, f: forsok ? 1 : 0, g: r.gruppe ? `${t.slug}/${norm(r.gruppe)}` : "", h: html });
   });
   return { kurs, advarsler };
 }
@@ -344,7 +345,7 @@ function forside(data) {
       <div><h3>Sortert etter læreplanen</h3><p>Temaene følger kompetansemålene, og videoene ligger i den rekkefølgen de bygger på hverandre.</p></div>
       <div><h3>Kryss av det du har sett</h3><p>Fremdriften lagres i nettleseren din. Du trenger ingen konto.</p></div>
       <div><h3>Oppgavetrening</h3><p>Oppgaver i hvert tema som lages på nytt hver gang, med hint, løsning og resultat. <a href="/oppgavetrening/">Start å øve</a></p></div>
-      <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/">Lag planen din</a></p></div>
+      <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/videoer/">Lag planen din</a></p></div>
     </div>`,
   });
 }
@@ -412,6 +413,11 @@ function kommerHtml(t) {
 }
 
 // Boks på temasiden: lenker til oppgavetreningen for temaet
+function muntligKnapp(k, t) {
+  if (!k.muntlig?.some((m) => m.t === t.slug)) return "";
+  return `<p class="muntlig-knapp"><a class="knapp" href="/muntlig-eksamen/#tema=${t.slug}">Øv på muntlige spørsmål i ${esc(t.navn)} →</a></p>`;
+}
+
 function ovBoks(k, t) {
   const omr = otForTema(k, t);
   if (!omr.length) return "";
@@ -432,6 +438,7 @@ function temaside(k, t, nr) {
       innhold: `${smuler(ledd)}<div class="tema-topp" style="--c:${t.farge}"><div class="tema-ikon">${ikon(t.ikon)}</div><div><span class="eyebrow">Tema ${nr} · ${esc(k.navn)}</span><h1>${esc(t.navn)}</h1></div></div>
       <p class="ingress">${esc(t.beskrivelse)}</p><p class="ingress">Videoene til dette temaet kommer snart.</p>
       ${ovBoks(k, t)}
+      ${muntligKnapp(k, t)}
       ${t.kommer.length ? `<ol class="vliste" style="--c:${t.farge}">${kommerHtml(t)}</ol>` : ""}`,
     });
   }
@@ -462,12 +469,7 @@ function temaside(k, t, nr) {
         <p><a href="/${k.slug}/${t.slug}/huskelapp/">Åpne huskelappen på egen side for utskrift</a></p>
       </div>
     </details>` : ""}
-    ${harMuntlig(t.muntlig) ? `<details class="huskelapp muntlig-boks" style="--c:${t.farge}">
-      <summary><span>Øv til muntlig eksamen</span><span class="dempet">Spørsmål og forsøk i ${esc(t.navn)}</span></summary>
-      <div class="huskelapp-innhold">${muntligHtml(t.muntlig)}
-        <p><a href="/muntlig-eksamen/">Se spørsmålene til alle temaene</a></p>
-      </div>
-    </details>` : ""}
+    ${muntligKnapp(k, t)}
     ${ovBoks(k, t)}
     <ol class="vliste" style="--c:${t.farge}">${liste}${kommerHtml(t)}</ol>
     <p class="start-her"><a class="knapp primar" href="${t.videoer[0].sti}">Start med første video →</a></p>
@@ -475,53 +477,77 @@ function temaside(k, t, nr) {
   });
 }
 
-function tomMuntlig() { return { grunnleggende: [], middels: [], hoy: [], forsok: [] }; }
-const harMuntlig = (m) => m.grunnleggende.length + m.middels.length + m.hoy.length + m.forsok.length > 0;
-const NIVAER = [["grunnleggende", "Grunnleggende"], ["middels", "Middels"], ["hoy", "Høy"]];
-
-function muntligHtml(m) {
-  const sp = NIVAER.filter(([n]) => m[n].length).map(([n, navn]) => `<div class="niva niva-${n}"><h4>${navn}</h4><ul>${m[n].map((q) => `<li>${matte(q)}</li>`).join("")}</ul></div>`).join("");
-  return `${sp ? `<div class="nivaer">${sp}</div>` : ""}
-    ${m.forsok.length ? `<h4 class="forsok-tittel">Forsøk du bør kunne forklare</h4><ul class="forsok">${m.forsok.map((f) => `<li><strong>${esc(f.navn)}.</strong> ${matte(f.forklaring)}</li>`).join("")}</ul>` : ""}`;
-}
+const PRAKTISK = { slug: "praktisk-arbeid", navn: "Praktisk arbeid", farge: "#0E5A73" };
 
 function muntligside(data) {
   const k = data.kurs[0];
-  const ledd = [["Forside", "/"], ["Øv til muntlig eksamen", "/muntlig-eksamen/"]];
-  const temaer = k.temaer.filter((t) => harMuntlig(t.muntlig));
-  const innhold = temaer.map((t) => `<section class="muntlig-tema" id="${t.slug}" style="--c:${t.farge}">
-      <h2>${ikon(t.ikon)}<a href="/${k.slug}/${t.slug}/">${esc(t.navn)}</a></h2>
-      ${muntligHtml(t.muntlig)}
-      ${t.videoer.length ? `<p class="muntlig-videoer"><a href="/${k.slug}/${t.slug}/">Se videoene i ${esc(t.navn)} →</a></p>` : ""}
-    </section>`).join("");
+  const ledd = [["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Muntlig eksamen", "/muntlig-eksamen/"]];
+  const temaer = [...k.temaer, PRAKTISK].filter((t) => k.muntlig.some((m) => m.t === t.slug));
+  const antall = k.muntlig.filter((m) => !m.f).length;
+  const info = Object.fromEntries(temaer.map((t) => [t.slug, { navn: t.navn, farge: t.farge, sti: t === PRAKTISK ? "" : `/${k.slug}/${t.slug}/` }]));
+  const json = JSON.stringify({ temaer: info, sporsmal: k.muntlig }).replace(/</g, "\\u003c");
   return side({
     tittel: `Øv til muntlig eksamen i Kjemi 1 – gratis øvingsspørsmål | ${SITE.navn}`,
-    beskrivelse: kort("Gratis øvingsspørsmål til muntlig-praktisk eksamen i Kjemi 1, sortert etter tema og nivå, og forsøkene du bør kunne forklare. For elever og privatister."),
+    beskrivelse: kort(`Øv til muntlig-praktisk eksamen i Kjemi 1 med ${antall} gratis øvingsspørsmål. Velg temaer og nivå, og få ett spørsmål om gangen, med oppfølgingsspørsmål og forsøk du bør kunne forklare.`),
     sti: "/muntlig-eksamen/", aktiv: "eksamen",
     jsonld: [smulerLd(ledd)],
     innhold: `${smuler(ledd)}
     <section class="hero smal">
       <span class="eyebrow">${esc(k.navn)} · Muntlig-praktisk eksamen</span>
-      <h1>Øv til muntlig eksamen</h1>
-      <p class="ingress">Eksamen i ${esc(k.navn)} er muntlig-praktisk. Her er øvingsspørsmål til hvert tema på tre nivåer, og forsøkene du bør kunne forklare.</p>
+      <h1>Øv på muntlig eksamen</h1>
+      <p class="ingress">Velg temaer og nivå, så får du ett spørsmål om gangen, slik som på eksamen. Svar høyt med egne ord, og vurder selv om du kan det.</p>
     </section>
+    <div class="trener" id="muntlig">
+      <div class="panel trener-valg" id="mt-valg">
+        <div>
+          <div class="trener-rad"><h2 class="steg">1. Velg temaer</h2><button type="button" class="lenkeknapp" id="mt-alle">Velg alle</button></div>
+          <div class="chips">${temaer.map((t) => `<button type="button" class="chip" style="--c:${t.farge}" data-mt-tema="${t.slug}" aria-pressed="false">${t.ikon ? ikon(t.ikon) : ""}${esc(t.navn)}</button>`).join("")}</div>
+        </div>
+        <div>
+          <h2 class="steg">2. Velg nivå</h2>
+          <div class="chips">${[["g", "Grunnleggende"], ["m", "Middels"], ["h", "Høy"]].map(([n, navn]) => `<button type="button" class="chip niva-chip niva-${n}" data-mt-niva="${n}" aria-pressed="true">${navn}</button>`).join("")}</div>
+        </div>
+        <label class="avkryss"><input type="checkbox" id="mt-forsok" checked> Ta med forsøk du bør kunne forklare</label>
+        <div class="trener-start"><button type="button" class="knapp primar" id="mt-start" disabled>Start</button><span class="dempet" id="mt-antall"></span></div>
+      </div>
+      <div class="panel trener-kort" id="mt-kort" hidden></div>
+    </div>
+    <noscript><p>Treneren trenger JavaScript.</p></noscript>
     <section class="blokk-seksjon">
       <h2>Slik øver du</h2>
       <ul class="steg-liste">
         <li><strong>Svar høyt.</strong> Si svaret med egne ord, som om du sitter på eksamen. Det er noe helt annet enn å lese det.</li>
-        <li><strong>Start med grunnleggende.</strong> Gå videre til middels og høy når du får til de første spørsmålene.</li>
+        <li><strong>Vær ærlig med deg selv.</strong> Trykk «Må øve mer» hvis du er usikker. Til slutt kan du øve bare på de spørsmålene.</li>
         <li><strong>Bruk fagbegreper og tegninger.</strong> Tegn modeller, energidiagrammer og strukturformler når du forklarer.</li>
-        <li><strong>Øv sammen med noen.</strong> La noen stille deg spørsmålene, eller ta opp deg selv og hør på svaret etterpå.</li>
+        <li><strong>Øv sammen med noen.</strong> La noen andre lese spørsmålene for deg, slik som en sensor.</li>
         <li><strong>Står du fast?</strong> Se videoene i temaet og bruk huskelappen, og prøv spørsmålet på nytt.</li>
       </ul>
     </section>
-    <nav class="chips muntlig-meny" aria-label="Temaer">${temaer.map((t) => `<a class="chip" style="--c:${t.farge}" href="#${t.slug}">${ikon(t.ikon)}${esc(t.navn)}</a>`).join("")}${harMuntlig(k.praktisk) ? `<a class="chip" href="#praktisk-arbeid">Praktisk arbeid</a>` : ""}</nav>
-    ${innhold}
-    ${harMuntlig(k.praktisk) ? `<section class="muntlig-tema" id="praktisk-arbeid" style="--c:var(--aksent)">
-      <h2>Praktisk arbeid, data og kilder</h2>
-      <p>Dette gjelder alle temaene. På en muntlig-praktisk eksamen må du kunne forklare forsøk, vurdere resultater og bruke sikkerhetsdatablad.</p>
-      ${muntligHtml(k.praktisk)}
-    </section>` : ""}`,
+    <script type="application/json" id="muntlig-data">${json}</script>`,
+  });
+}
+
+function eksamenvalg() {
+  const ledd = [["Forside", "/"], ["Øv til eksamen", "/eksamen/"]];
+  const valg = [
+    ["/muntlig-eksamen/", "Øv på muntlig eksamen", "Velg temaer og nivå, og svar på ett spørsmål om gangen, slik som på en muntlig-praktisk eksamen.", "Start muntlig øving", '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],
+    ["/eksamen/videoer/", "Øv med videoer", "Velg temaene du skal repetere og sett eksamensdato, så får du en videoliste og en plan for hver dag.", "Lag en repetisjonsplan", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>'],
+    ["/oppgavetrening/", "Øv med oppgaver", "Regn oppgaver som lages på nytt hver gang, med hint, løsning og tre nivåer.", "Gå til oppgavetreningen", '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'],
+  ];
+  return side({
+    tittel: `Øv til eksamen i kjemi – muntlig, videoer og oppgaver | ${SITE.navn}`,
+    beskrivelse: "Øv gratis til eksamen i kjemi: øvingsspørsmål til muntlig eksamen, en repetisjonsplan med videoer, og oppgavetrening med hint og løsning.",
+    sti: "/eksamen/", aktiv: "eksamen",
+    jsonld: [smulerLd(ledd)],
+    innhold: `${smuler(ledd)}
+    <section class="hero smal">
+      <span class="eyebrow">Repetisjon</span>
+      <h1>Øv til eksamen</h1>
+      <p class="ingress">Velg hvordan du vil øve. Alt er gratis, og du trenger ingen konto. Tar du faget som privatist? <a href="/privatist/">Les mer her</a>.</p>
+    </section>
+    <div class="valgkort">${valg.map(([href, tittel, tekst, knapp, svg]) => `<a class="valg" href="${href}">
+        <svg class="valg-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${svg}</svg>
+        <h2>${tittel}</h2><p>${tekst}</p><span class="knapp primar">${knapp} →</span></a>`).join("")}</div>`,
   });
 }
 
@@ -573,7 +599,7 @@ function omside() {
           <li>Følg videoene i hvert tema i anbefalt rekkefølge, eller bruk søket for å finne akkurat det du trenger.</li>
           <li>Bruk huskelappen for hvert tema når du repeterer formler og begreper.</li>
           <li>Bruk oppgavetreningen for å øve på det du har sett i videoene.</li>
-          <li>Bruk <a href="/eksamen/">Øv til eksamen</a> for å lage en repetisjonsplan før prøver og eksamen.</li>
+          <li>Bruk <a href="/eksamen/videoer/">Øv med videoer</a> for å lage en repetisjonsplan før prøver og eksamen.</li>
         </ul>
         <p><a class="knapp primar" href="${SITE.youtube}" rel="noopener">Se kanalen på YouTube</a></p>
       </div>
@@ -664,7 +690,7 @@ function laererside(data, qr) {
       <h2>Slik kan du bruke siden</h2>
       <div class="bruk">
         <div><h3>Omvendt undervisning</h3><p>Elevene ser videoen hjemme, og dere bruker timen på oppgaver, forsøk og samtale.</p></div>
-        <div><h3>Repetisjon</h3><p>Før prøver og eksamen kan elevene lage sin egen plan i <a href="/eksamen/">Øv til eksamen</a> og repetere med huskelappene.</p></div>
+        <div><h3>Repetisjon</h3><p>Før prøver og eksamen kan elevene lage sin egen plan i <a href="/eksamen/videoer/">Øv med videoer</a> og repetere med huskelappene.</p></div>
         <div><h3>Elever som har vært borte</h3><p>Send lenken til temaet, så kan eleven ta igjen det de gikk glipp av.</p></div>
         <div><h3>Eget tempo</h3><p>Elevene kan pause, spole tilbake og se videoene så mange ganger de trenger.</p></div>
         <div><h3>Oppgavetrening i timen</h3><p><a href="/oppgavetrening/">Oppgavetreningen</a> lager nye oppgaver hver gang, med hint og løsning. Den passer godt til mengdetrening i timen.</p></div>
@@ -762,7 +788,7 @@ function privatistside(data) {
       <ul class="punkter">
         <li>Gratis</li><li>Ingen konto eller innlogging</li><li>Sortert etter læreplanen</li><li>Huskelapper og oppgavetrening</li>
       </ul>
-      <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/muntlig-eksamen/">Øv til muntlig eksamen</a> <a class="knapp" href="/eksamen/">Lag en repetisjonsplan</a></p>
+      <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/muntlig-eksamen/">Øv til muntlig eksamen</a> <a class="knapp" href="/eksamen/videoer/">Lag en repetisjonsplan</a></p>
     </section>
 
     <section class="blokk-seksjon">
@@ -773,7 +799,7 @@ function privatistside(data) {
     <section class="blokk-seksjon">
       <h2>Slik bruker du siden</h2>
       <ol class="steg-liste">
-        <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/">Øv til eksamen</a>, velg temaene og sett eksamensdatoen. Da ser du hvor mange videoer du bør se hver dag.</li>
+        <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/videoer/">Øv med videoer</a>, velg temaene og sett eksamensdatoen. Da ser du hvor mange videoer du bør se hver dag.</li>
         <li><strong>Ta ett tema om gangen.</strong> Se videoene i rekkefølge og kryss dem av etter hvert.</li>
         <li><strong>Øv på oppgaver.</strong> Bruk <a href="/oppgavetrening/">oppgavetreningen</a> etter videoene, og huskelappen når du repeterer formler og begreper.</li>
         <li><strong>Øv på å forklare.</strong> Bruk <a href="/muntlig-eksamen/">øvingsspørsmålene til muntlig eksamen</a>, og svar høyt med egne ord.</li>
@@ -808,13 +834,13 @@ function eksamensside(data) {
       <ol>${t.videoer.map((v) => `<li data-id="${v.id}">${settKnapp(v.id)}<a href="${v.sti}">${esc(v.tittel)}</a>${v.eksamen ? '<span class="merke">Viktig</span>' : ""}</li>`).join("")}</ol>
     </section>`)).join("");
   return side({
-    tittel: `Øv til eksamen i kjemi – gratis repetisjonsplan | ${SITE.navn}`,
+    tittel: `Øv med videoer – gratis repetisjonsplan til kjemieksamen | ${SITE.navn}`,
     beskrivelse: "Lag din egen gratis repetisjonsplan til eksamen i kjemi: velg temaer, sett eksamensdato og kryss av videoene etter hvert som du ser dem. For elever og privatister.",
-    sti: "/eksamen/", aktiv: "eksamen",
-    jsonld: [smulerLd([["Forside", "/"], ["Øv til eksamen", "/eksamen/"]])],
-    innhold: `${smuler([["Forside", "/"], ["Øv til eksamen", "/eksamen/"]])}
-    <div class="seksjon-topp"><div><span class="eyebrow">Repetisjon</span><h1>Øv til eksamen</h1></div></div>
-    <p class="ingress">Velg temaene du skal repetere og når du har eksamen. Da får du en liste over videoene og en plan for hvor mange du bør se hver dag. Har du muntlig-praktisk eksamen? Bruk <a href="/muntlig-eksamen/">øvingsspørsmålene til muntlig eksamen</a>. Tar du faget som privatist? <a href="/privatist/">Les mer her</a>.</p>
+    sti: "/eksamen/videoer/", aktiv: "eksamen",
+    jsonld: [smulerLd([["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Øv med videoer", "/eksamen/videoer/"]])],
+    innhold: `${smuler([["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Øv med videoer", "/eksamen/videoer/"]])}
+    <div class="seksjon-topp"><div><span class="eyebrow">Øv til eksamen</span><h1>Øv med videoer</h1></div></div>
+    <p class="ingress">Velg temaene du skal repetere og når du har eksamen. Da får du en liste over videoene og en plan for hvor mange du bør se hver dag. Du kan også <a href="/muntlig-eksamen/">øve på muntlig eksamen</a> eller <a href="/oppgavetrening/">øve med oppgaver</a>.</p>
     <div class="eksamen" id="eksamen">
       <div class="panel">
         <div><h2 class="steg">1. Velg temaer</h2>${chips}</div>
@@ -914,8 +940,9 @@ async function main() {
   }
   await skriv("oppgavetrening/index.html", oppgavetreningside(data));
   sider.push("/oppgavetrening/");
-  await skriv("eksamen/index.html", eksamensside(data));
-  sider.push("/eksamen/");
+  await skriv("eksamen/index.html", eksamenvalg());
+  await skriv("eksamen/videoer/index.html", eksamensside(data));
+  sider.push("/eksamen/", "/eksamen/videoer/");
   await skriv("muntlig-eksamen/index.html", muntligside(data));
   sider.push("/muntlig-eksamen/");
   await skriv("privatist/index.html", privatistside(data));

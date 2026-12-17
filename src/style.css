@@ -366,21 +366,51 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
   .plakat-qr { width: 95mm; }
 }
 
-/* Øv til muntlig eksamen */
-.nivaer { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
-.niva { border: 1px solid var(--strek); border-top: 3px solid var(--nf); border-radius: 10px; padding: 12px 14px; background: var(--flate); }
-.niva-grunnleggende { --nf: #2E8B57; } .niva-middels { --nf: #C28A00; } .niva-hoy { --nf: #B03A2E; }
-.niva h4 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--nf); margin: 0 0 8px; }
-.niva ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; }
-.forsok-tittel { font-size: 15px; margin: 18px 0 8px; }
-.forsok { margin: 0; padding-left: 18px; display: grid; gap: 6px; font-size: 15px; max-width: 80ch; }
-.muntlig-meny { display: flex; flex-wrap: wrap; gap: 8px; margin: 28px 0 8px; }
-.muntlig-meny a { text-decoration: none; }
-.muntlig-tema { margin-top: 36px; scroll-margin-top: 90px; }
-.muntlig-tema h2 { display: flex; align-items: center; gap: 10px; font-size: 22px; margin-bottom: 12px; }
-.muntlig-tema h2 .ico { color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
-.muntlig-tema h2 a { color: var(--tekst); text-decoration: none; }
-.muntlig-tema > p { color: var(--dempet); max-width: 75ch; margin-bottom: 12px; }
-.muntlig-videoer { margin-top: 10px; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .niva-grunnleggende { --nf: #5FC98E; } :root:not([data-theme="light"]) .niva-middels { --nf: #E5B53A; } :root:not([data-theme="light"]) .niva-hoy { --nf: #E8776B; } }
-.muntlig-meny a.chip { color: var(--tekst); }
+/* Øv til eksamen: valgkort */
+.valgkort { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 8px 0 40px; }
+.valg { display: flex; flex-direction: column; gap: 10px; padding: 22px; border: 1px solid var(--strek); border-radius: 14px; background: var(--flate); color: var(--tekst); text-decoration: none; transition: border-color .15s, transform .15s; }
+.valg:hover { border-color: var(--aksent); transform: translateY(-2px); }
+.valg h2 { font-size: 20px; margin: 0; }
+.valg p { color: var(--dempet); margin: 0; flex: 1; }
+.valg .knapp { align-self: flex-start; }
+.valg-ikon { width: 40px; height: 40px; padding: 8px; border-radius: 10px; background: var(--aksent-myk); color: var(--aksent); }
+
+/* Øv på muntlig eksamen: trener */
+.niva-g, .niva-grunnleggende { --nf: #2E8B57; --c: #2E8B57; } .niva-m { --nf: #C28A00; --c: #C28A00; } .niva-h { --nf: #B03A2E; --c: #B03A2E; } .niva-f { --nf: var(--aksent); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .niva-g { --nf: #5FC98E; --c: #5FC98E; } :root:not([data-theme="light"]) .niva-m { --nf: #E5B53A; --c: #E5B53A; } :root:not([data-theme="light"]) .niva-h { --nf: #E8776B; --c: #E8776B; } }
+:root[data-theme="dark"] .niva-g { --nf: #5FC98E; --c: #5FC98E; } :root[data-theme="dark"] .niva-m { --nf: #E5B53A; --c: #E5B53A; } :root[data-theme="dark"] .niva-h { --nf: #E8776B; --c: #E8776B; }
+.trener { max-width: 760px; margin-bottom: 40px; }
+.trener [hidden] { display: none; }
+.mt-liste .fors-navn::after { content: ". "; }
+.trener .panel + .panel { margin-top: 16px; }
+.trener-rad { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.trener h2.steg { font-size: 16px; margin: 0 0 10px; }
+.lenkeknapp { background: none; border: 0; padding: 0; color: var(--aksent); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; text-decoration: underline; }
+.avkryss { display: flex; gap: 10px; align-items: center; font-weight: 600; cursor: pointer; }
+.avkryss input { width: 18px; height: 18px; accent-color: var(--aksent); }
+.trener-start { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.knapp:disabled { opacity: .5; cursor: default; }
+.mt-topp { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; font-size: 14px; }
+.mt-tema { font-weight: 700; color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
+.mt-niva { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--nf); border: 1px solid currentColor; border-radius: 999px; padding: 2px 9px; }
+.mt-teller { margin-left: auto; color: var(--dempet); }
+.mt-linje { height: 6px; border-radius: 99px; background: var(--strek); overflow: hidden; }
+.mt-linje i { display: block; height: 100%; background: var(--aksent); transition: width .3s; }
+.mt-oppf { margin: 0 0 -10px; font-size: 13px; font-weight: 700; color: var(--aksent); }
+.mt-sporsmal { font-size: 21px; line-height: 1.45; font-family: var(--display); font-weight: 600; min-height: 3em; }
+.mt-sporsmal .fors-navn { display: block; font-size: 14px; font-family: var(--brod); text-transform: uppercase; letter-spacing: .06em; color: var(--dempet); margin-bottom: 6px; }
+.mt-knapper { display: flex; gap: 10px; flex-wrap: wrap; }
+.mt-knapper .knapp { flex: 1 1 180px; text-align: center; padding: 12px 16px; font-size: 15px; }
+button.knapp { cursor: pointer; font-family: inherit; }
+.mt-kan { border-color: var(--ok); color: var(--ok); }
+.mt-ov { border-color: #C28A00; color: color-mix(in srgb, #C28A00 70%, var(--tekst)); }
+.mt-kan[aria-pressed="true"] { background: var(--ok); color: #fff; }
+.mt-ov[aria-pressed="true"] { background: #C28A00; color: #fff; }
+.mt-hjelp { margin: 0; font-size: 14px; color: var(--dempet); }
+.mt-nav { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: 1px solid var(--strek); padding-top: 14px; }
+.mt-resultat { display: flex; gap: 28px; flex-wrap: wrap; }
+.mt-resultat .tall { font-family: var(--display); font-size: 34px; font-weight: 700; line-height: 1; }
+.mt-resultat .kan .tall { color: var(--ok); } .mt-resultat .ov .tall { color: #C28A00; }
+.mt-liste { margin: 0; padding-left: 20px; display: grid; gap: 8px; }
+.mt-liste small { display: block; color: var(--dempet); }
+.muntlig-knapp { margin: 24px 0; }

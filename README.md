@@ -111,7 +111,11 @@ Rekkefølgen i fanen er rekkefølgen på siden. Endringer kommer ut ved neste Tr
 
 ## Øv til muntlig eksamen
 
-Spørsmålene og forsøkene på `/muntlig-eksamen/` og i boksen på temasidene ligger i `data/muntlig.csv`. De kan flyttes til en egen fane i regnearket (sett da `MUNTLIG_CSV_URL` i `netlify.toml`).
+`/eksamen/` har tre valg: «Øv på muntlig eksamen» (`/muntlig-eksamen/`), «Øv med videoer» (repetisjonsplanen på `/eksamen/videoer/`) og «Øv med oppgaver» (`/oppgavetrening/`).
+
+På `/muntlig-eksamen/` velger eleven temaer, nivå og om forsøk skal være med, og får ett spørsmål om gangen. Eleven svarer «Dette kan jeg» eller «Må øve mer», og kan til slutt øve bare på de spørsmålene som må øves mer. Temasidene lenker hit med `#tema=<slug>`.
+
+Spørsmålene ligger i fanen «muntlig» i regnearket (`MUNTLIG_CSV_URL` i `netlify.toml`). `data/muntlig.csv` er reservekopien.
 
 | Kolonne | Hva du skriver |
 |---|---|
@@ -119,6 +123,7 @@ Spørsmålene og forsøkene på `/muntlig-eksamen/` og i boksen på temasidene l
 | tema | Temaet, eller «Praktisk arbeid» for spørsmål som gjelder hele kurset |
 | type | spørsmål eller forsøk |
 | niva | grunnleggende, middels eller høy (bare for spørsmål) |
+| gruppe | Valgfri. Spørsmål med samme gruppe i samme tema kommer etter hverandre, i rekkefølgen i regnearket (f.eks. «entalpi»). Resten stokkes. |
 | tekst | Spørsmålet, eller navnet på forsøket |
 | forklaring | For forsøk: hva eleven bør kunne forklare |
 

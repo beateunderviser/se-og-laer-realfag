@@ -165,6 +165,128 @@
   }
 
 
+  // Øv på muntlig eksamen: ett spørsmål om gangen.
+  const mt = document.getElementById("muntlig");
+  if (mt) {
+    const data = JSON.parse(document.getElementById("muntlig-data").textContent);
+    const S = data.sporsmal, T = data.temaer;
+    const NIVA = { g: "Grunnleggende", m: "Middels", h: "Høy" };
+    const valg = document.getElementById("mt-valg"), kort = document.getElementById("mt-kort");
+    const start = document.getElementById("mt-start"), antall = document.getElementById("mt-antall");
+    const forsokBoks = document.getElementById("mt-forsok");
+    const lagret = les("sl-muntlig", {});
+    const temaer = new Set((lagret.temaer || []).filter((t) => T[t]));
+    const nivaer = new Set(lagret.nivaer || ["g", "m", "h"]);
+    forsokBoks.checked = lagret.forsok !== false;
+    const hash = location.hash.match(/tema=([\w-]+)/);
+    if (hash && T[hash[1]]) { temaer.clear(); temaer.add(hash[1]); }
+
+    let ko = [], pos = 0, svar = {};
+    const rullTil = (el) => {
+      const h = document.querySelector(".topp")?.offsetHeight || 0;
+      window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - h - 12, behavior: "smooth" });
+    };
+    const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+    const passer = (q) => temaer.has(q.t) && (q.f ? forsokBoks.checked : nivaer.has(q.n));
+    const utvalg = () => S.map((q, i) => i).filter((i) => passer(S[i]));
+
+    function visValg() {
+      valg.querySelectorAll("[data-mt-tema]").forEach((b) => b.setAttribute("aria-pressed", temaer.has(b.dataset.mtTema)));
+      valg.querySelectorAll("[data-mt-niva]").forEach((b) => b.setAttribute("aria-pressed", nivaer.has(b.dataset.mtNiva)));
+      document.getElementById("mt-alle").textContent = temaer.size === Object.keys(T).length ? "Fjern alle" : "Velg alle";
+      const n = utvalg().length;
+      start.disabled = !n;
+      antall.textContent = !temaer.size ? "Velg minst ett tema." : n ? `${n} spørsmål` : "Ingen spørsmål med disse valgene.";
+      lagre("sl-muntlig", { temaer: [...temaer], nivaer: [...nivaer], forsok: forsokBoks.checked });
+    }
+
+    // Spørsmål i samme gruppe holdes sammen i rekkefølgen fra regnearket. Gruppene stokkes.
+    function stokk(ider) {
+      const enheter = [], gruppe = {};
+      for (const i of ider) {
+        const g = S[i].g;
+        if (g && gruppe[g]) gruppe[g].push(i);
+        else { const e = [i]; enheter.push(e); if (g) gruppe[g] = e; }
+      }
+      for (let i = enheter.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [enheter[i], enheter[j]] = [enheter[j], enheter[i]]; }
+      return enheter.flat();
+    }
+
+    function startOkt(ider) {
+      ko = ider; pos = 0; svar = {};
+      valg.hidden = true; kort.hidden = false;
+      visKort();
+      rullTil(kort);
+    }
+
+    function visKort() {
+      if (pos >= ko.length) return visSlutt();
+      const i = ko[pos], q = S[i], t = T[q.t];
+      const forrige = pos > 0 ? S[ko[pos - 1]] : null;
+      const oppf = q.g && forrige && forrige.g === q.g;
+      kort.innerHTML = `
+        <div class="mt-topp"><span class="mt-tema" style="--c:${t.farge}">${esc(t.navn)}</span>
+          <span class="mt-niva niva-${q.f ? "f" : q.n}">${q.f ? "Forsøk" : NIVA[q.n]}</span>
+          <span class="mt-teller">Spørsmål ${pos + 1} av ${ko.length}</span></div>
+        <div class="mt-linje"><i style="width:${(100 * pos) / ko.length}%"></i></div>
+        ${oppf ? `<p class="mt-oppf">Oppfølgingsspørsmål</p>` : ""}
+        <div class="mt-sporsmal" tabindex="-1">${q.h}</div>
+        <div class="mt-knapper">
+          <button type="button" class="knapp mt-kan" data-mt-svar="kan" aria-pressed="${svar[i] === "kan"}">Dette kan jeg</button>
+          <button type="button" class="knapp mt-ov" data-mt-svar="ov" aria-pressed="${svar[i] === "ov"}">Må øve mer</button>
+        </div>
+        ${t.sti ? `<p class="mt-hjelp">Står du fast? <a href="${t.sti}">Se videoene i ${esc(t.navn)}</a></p>` : ""}
+        <div class="mt-nav">
+          <button type="button" class="lenkeknapp" data-mt="forrige" ${pos ? "" : "hidden"}>← Forrige</button>
+          <button type="button" class="lenkeknapp" data-mt="endre">Endre valg</button>
+        </div>`;
+      kort.querySelector(".mt-sporsmal").focus({ preventScroll: true });
+      if (kort.getBoundingClientRect().top < (document.querySelector(".topp")?.offsetHeight || 0)) rullTil(kort);
+    }
+
+    function visSlutt() {
+      const ov = ko.filter((i) => svar[i] === "ov"), kan = ko.filter((i) => svar[i] === "kan").length;
+      kort.innerHTML = `
+        <h2>Ferdig!</h2>
+        <div class="mt-resultat">
+          <div class="kan"><div class="tall">${kan}</div><span>kan du</span></div>
+          <div class="ov"><div class="tall">${ov.length}</div><span>må du øve mer på</span></div>
+        </div>
+        ${ov.length ? `<div><h3>Disse må du øve mer på</h3><ol class="mt-liste">${ov.map((i) => `<li>${S[i].h}<small>${esc(T[S[i].t].navn)}</small></li>`).join("")}</ol></div>` : `<p>Bra jobba! Du har svart «Dette kan jeg» på alle spørsmålene.</p>`}
+        <div class="mt-knapper">
+          ${ov.length ? `<button type="button" class="knapp primar" data-mt="ov">Øv på de ${ov.length} du må øve mer på</button>` : ""}
+          <button type="button" class="knapp" data-mt="nytt">Start på nytt</button>
+          <button type="button" class="knapp" data-mt="endre">Endre valg</button>
+        </div>`;
+      kort._ov = ov;
+      rullTil(kort);
+    }
+
+    valg.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.mtTema) { const v = b.dataset.mtTema; temaer.has(v) ? temaer.delete(v) : temaer.add(v); }
+      else if (b.dataset.mtNiva) { const v = b.dataset.mtNiva; nivaer.has(v) ? nivaer.delete(v) : nivaer.add(v); }
+      else if (b.id === "mt-alle") { const alle = temaer.size === Object.keys(T).length; temaer.clear(); if (!alle) Object.keys(T).forEach((t) => temaer.add(t)); }
+      else if (b === start) return startOkt(stokk(utvalg()));
+      visValg();
+    });
+    forsokBoks.addEventListener("change", visValg);
+
+    kort.addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      if (b.dataset.mtSvar) { svar[ko[pos]] = b.dataset.mtSvar; pos++; return visKort(); }
+      const h = b.dataset.mt;
+      if (h === "forrige") { pos = Math.max(0, pos - 1); visKort(); }
+      else if (h === "ov") startOkt(kort._ov);
+      else if (h === "nytt") startOkt(stokk(utvalg()));
+      else if (h === "endre") { kort.hidden = true; valg.hidden = false; visValg(); rullTil(valg); }
+    });
+
+    visValg();
+  }
+
   // Lærersiden: kopier lenker. Plakaten: skriv ut.
   document.addEventListener("click", async (e) => {
     const k = e.target.closest("[data-kopier]");
