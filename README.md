@@ -113,7 +113,7 @@ Rekkefølgen i fanen er rekkefølgen på siden. Endringer kommer ut ved neste Tr
 
 `/eksamen/` har tre valg: «Øv på muntlig eksamen» (`/muntlig-eksamen/`), «Øv med videoer» (repetisjonsplanen på `/eksamen/videoer/`) og «Øv med oppgaver» (`/oppgavetrening/`).
 
-På `/muntlig-eksamen/` velger eleven temaer, nivå og om forsøk skal være med, og får ett spørsmål om gangen. Eleven svarer «Dette kan jeg» eller «Må øve mer», og kan til slutt øve bare på de spørsmålene som må øves mer. Temasidene lenker hit med `#tema=<slug>`.
+På `/muntlig-eksamen/` velger eleven temaer, nivå, om forsøk skal være med, og lengde (5, 10 eller 20 spørsmål, alle, 10–30 min eller endeløs). Eleven får ett spørsmål om gangen og kan avslutte når som helst. Er grensen nådd midt i en gruppe, kan eleven velge å ta med oppfølgingsspørsmålene. Eleven svarer «Dette kan jeg» eller «Må øve mer», og kan til slutt øve bare på de spørsmålene som må øves mer. Temasidene lenker hit med `#tema=<slug>`.
 
 Spørsmålene ligger i fanen «muntlig» i regnearket (`MUNTLIG_CSV_URL` i `netlify.toml`). `data/muntlig.csv` er reservekopien.
 

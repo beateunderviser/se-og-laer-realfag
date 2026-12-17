@@ -524,6 +524,10 @@ function muntligside(data) {
           <div class="chips">${[["g", "Grunnleggende"], ["m", "Middels"], ["h", "Høy"]].map(([n, navn]) => `<button type="button" class="chip niva-chip niva-${n}" data-mt-niva="${n}" aria-pressed="true">${navn}</button>`).join("")}</div>
         </div>
         <label class="avkryss"><input type="checkbox" id="mt-forsok" checked> Ta med forsøk du bør kunne forklare</label>
+        <div>
+          <h2 class="steg">3. Velg lengde</h2>
+          <div class="chips">${[["5", "5 spørsmål"], ["10", "10 spørsmål"], ["20", "20 spørsmål"], ["alle", "Alle"], ["t10", "10 min"], ["t20", "20 min"], ["t30", "30 min"], ["endelos", "Endeløs"]].map(([v, navn]) => `<button type="button" class="chip" data-mt-len="${v}" aria-pressed="false">${navn}</button>`).join("")}</div>
+        </div>
         <div class="trener-start"><button type="button" class="knapp primar" id="mt-start" disabled>Start</button><span class="dempet" id="mt-antall"></span></div>
       </div>
       <div class="panel trener-kort" id="mt-kort" hidden></div>

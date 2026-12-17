@@ -177,11 +177,14 @@
     const lagret = les("sl-muntlig", {});
     const temaer = new Set((lagret.temaer || []).filter((t) => T[t]));
     const nivaer = new Set(lagret.nivaer || ["g", "m", "h"]);
+    let lengde = lagret.lengde || "alle";
     forsokBoks.checked = lagret.forsok !== false;
     const hash = location.hash.match(/tema=([\w-]+)/);
     if (hash && T[hash[1]]) { temaer.clear(); temaer.add(hash[1]); }
 
-    let ko = [], pos = 0, svar = {};
+    // Økten: ko = spørsmålene i rekkefølge, pos = neste spørsmål, svar = siste vurdering per spørsmål.
+    // grense = antall spørsmål (kan utvides med oppfølgingsspørsmål), slutt = klokkeslett når tiden er ute.
+    let ko = [], pos = 0, svar = new Map(), grense = 0, slutt = 0, modus = "alle", klokke = null;
     const rullTil = (el) => {
       const h = document.querySelector(".topp")?.offsetHeight || 0;
       window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - h - 12, behavior: "smooth" });
@@ -189,15 +192,21 @@
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const passer = (q) => temaer.has(q.t) && (q.f ? forsokBoks.checked : nivaer.has(q.n));
     const utvalg = () => S.map((q, i) => i).filter((i) => passer(S[i]));
+    const tidIgjen = () => Math.max(0, slutt - Date.now());
+    const tidUte = () => modus === "tid" && !tidIgjen();
+    const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
+    // Hvor mange oppfølgingsspørsmål som kommer rett etter plass p
+    const oppfolging = (p) => { let k = 0; while (p + k < ko.length && p + k > 0 && S[ko[p + k]].g && S[ko[p + k]].g === S[ko[p + k - 1]].g) k++; return k; };
 
     function visValg() {
       valg.querySelectorAll("[data-mt-tema]").forEach((b) => b.setAttribute("aria-pressed", temaer.has(b.dataset.mtTema)));
       valg.querySelectorAll("[data-mt-niva]").forEach((b) => b.setAttribute("aria-pressed", nivaer.has(b.dataset.mtNiva)));
+      valg.querySelectorAll("[data-mt-len]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mtLen === lengde));
       document.getElementById("mt-alle").textContent = temaer.size === Object.keys(T).length ? "Fjern alle" : "Velg alle";
       const n = utvalg().length;
       start.disabled = !n;
-      antall.textContent = !temaer.size ? "Velg minst ett tema." : n ? `${n} spørsmål` : "Ingen spørsmål med disse valgene.";
-      lagre("sl-muntlig", { temaer: [...temaer], nivaer: [...nivaer], forsok: forsokBoks.checked });
+      antall.textContent = !temaer.size ? "Velg minst ett tema." : n ? `${n} spørsmål å velge mellom` : "Ingen spørsmål med disse valgene.";
+      lagre("sl-muntlig", { temaer: [...temaer], nivaer: [...nivaer], forsok: forsokBoks.checked, lengde });
     }
 
     // Spørsmål i samme gruppe holdes sammen i rekkefølgen fra regnearket. Gruppene stokkes.
@@ -212,47 +221,106 @@
       return enheter.flat();
     }
 
-    function startOkt(ider) {
-      ko = ider; pos = 0; svar = {};
+    function startOkt(ider, len = lengde) {
+      clearInterval(klokke);
+      ko = ider; pos = 0; svar = new Map(); slutt = 0;
+      modus = len === "alle" ? "alle" : len === "endelos" ? "endelos" : len[0] === "t" ? "tid" : "antall";
+      grense = modus === "antall" ? Math.min(+len, ko.length) : ko.length;
+      if (modus === "tid") { slutt = Date.now() + +len.slice(1) * 60000; klokke = setInterval(oppdaterKlokke, 1000); }
       valg.hidden = true; kort.hidden = false;
       visKort();
       rullTil(kort);
     }
 
+    function oppdaterKlokke() {
+      const el = kort.querySelector(".mt-tid");
+      if (!el) return;
+      const ms = tidIgjen();
+      el.textContent = ms ? `${mmss(ms)} igjen` : "Tiden er ute";
+      el.classList.toggle("ute", !ms);
+      if (!ms) {
+        clearInterval(klokke);
+        const h = kort.querySelector(".mt-hjelp");
+        if (h && !kort.querySelector(".mt-ute")) h.insertAdjacentHTML("beforebegin", `<p class="mt-ute">Tiden er ute. Svar ferdig på dette spørsmålet.</p>`);
+      }
+    }
+
+    // Avgjør hva som kommer etter et svar: neste spørsmål, et valg, eller resultatet.
+    function neste() {
+      const k = pos < ko.length ? oppfolging(pos) : 0;
+      if ((modus === "antall" && pos >= grense) || tidUte()) {
+        if (k) return visStopp(k);
+        return visSlutt();
+      }
+      if (pos >= ko.length) return modus === "endelos" || modus === "tid" ? visTomt() : visSlutt();
+      visKort();
+    }
+
+    function teller() {
+      if (modus === "antall") return `Spørsmål ${pos + 1} av ${grense}`;
+      if (modus === "alle") return `Spørsmål ${pos + 1} av ${ko.length}`;
+      return `Spørsmål ${pos + 1}`;
+    }
+
     function visKort() {
-      if (pos >= ko.length) return visSlutt();
       const i = ko[pos], q = S[i], t = T[q.t];
       const forrige = pos > 0 ? S[ko[pos - 1]] : null;
       const oppf = q.g && forrige && forrige.g === q.g;
+      const andel = pos / (modus === "antall" ? grense : ko.length);
       kort.innerHTML = `
         <div class="mt-topp"><span class="mt-tema" style="--c:${t.farge}">${esc(t.navn)}</span>
           <span class="mt-niva niva-${q.f ? "f" : q.n}">${q.f ? "Forsøk" : NIVA[q.n]}</span>
-          <span class="mt-teller">Spørsmål ${pos + 1} av ${ko.length}</span></div>
-        <div class="mt-linje"><i style="width:${(100 * pos) / ko.length}%"></i></div>
+          <span class="mt-teller">${teller()}${modus === "tid" ? ` · <span class="mt-tid"></span>` : ""}</span></div>
+        ${modus === "antall" || modus === "alle" ? `<div class="mt-linje"><i style="width:${100 * andel}%"></i></div>` : ""}
         ${oppf ? `<p class="mt-oppf">Oppfølgingsspørsmål</p>` : ""}
         <div class="mt-sporsmal" tabindex="-1">${q.h}</div>
         <div class="mt-knapper">
-          <button type="button" class="knapp mt-kan" data-mt-svar="kan" aria-pressed="${svar[i] === "kan"}">Dette kan jeg</button>
-          <button type="button" class="knapp mt-ov" data-mt-svar="ov" aria-pressed="${svar[i] === "ov"}">Må øve mer</button>
+          <button type="button" class="knapp mt-kan" data-mt-svar="kan" aria-pressed="${svar.get(i) === "kan"}">Dette kan jeg</button>
+          <button type="button" class="knapp mt-ov" data-mt-svar="ov" aria-pressed="${svar.get(i) === "ov"}">Må øve mer</button>
         </div>
-        ${t.sti ? `<p class="mt-hjelp">Står du fast? <a href="${t.sti}">Se videoene i ${esc(t.navn)}</a></p>` : ""}
+        ${t.sti ? `<p class="mt-hjelp">Står du fast? <a href="${t.sti}">Se videoene i ${esc(t.navn)}</a></p>` : `<p class="mt-hjelp"></p>`}
         <div class="mt-nav">
           <button type="button" class="lenkeknapp" data-mt="forrige" ${pos ? "" : "hidden"}>← Forrige</button>
-          <button type="button" class="lenkeknapp" data-mt="endre">Endre valg</button>
+          ${pos ? `<button type="button" class="lenkeknapp" data-mt="avslutt">Avslutt og se resultat</button>` : `<button type="button" class="lenkeknapp" data-mt="endre">Endre valg</button>`}
         </div>`;
+      if (modus === "tid") oppdaterKlokke();
       kort.querySelector(".mt-sporsmal").focus({ preventScroll: true });
       if (kort.getBoundingClientRect().top < (document.querySelector(".topp")?.offsetHeight || 0)) rullTil(kort);
     }
 
-    function visSlutt() {
-      const ov = ko.filter((i) => svar[i] === "ov"), kan = ko.filter((i) => svar[i] === "kan").length;
+    // Grensen er nådd midt i en gruppe: avslutt nå, eller ta med oppfølgingsspørsmålene.
+    function visStopp(k) {
       kort.innerHTML = `
-        <h2>Ferdig!</h2>
-        <div class="mt-resultat">
+        <h2>${tidUte() ? "Tiden er ute" : `Du har svart på ${pos} spørsmål`}</h2>
+        <p>Det er ${k === 1 ? "ett oppfølgingsspørsmål" : `${k} oppfølgingsspørsmål`} igjen til spørsmålet du nettopp svarte på.</p>
+        <div class="mt-knapper">
+          <button type="button" class="knapp primar" data-mt="oppf" data-k="${k}">Ta med ${k === 1 ? "oppfølgingsspørsmålet" : "oppfølgingsspørsmålene"}</button>
+          <button type="button" class="knapp" data-mt="resultat">Avslutt og se resultat</button>
+        </div>`;
+    }
+
+    // Alle spørsmålene er brukt i «Endeløs» eller på tid.
+    function visTomt() {
+      kort.innerHTML = `
+        <h2>Du har svart på alle spørsmålene</h2>
+        <p>Du har vært gjennom alle ${utvalg().length} spørsmålene med disse valgene. Vil du ta en ny runde, eller se resultatet?</p>
+        <div class="mt-knapper">
+          <button type="button" class="knapp primar" data-mt="runde">Ta en ny runde</button>
+          <button type="button" class="knapp" data-mt="resultat">Se resultatet</button>
+        </div>`;
+    }
+
+    function visSlutt() {
+      clearInterval(klokke);
+      const ov = [...svar].filter(([, s]) => s === "ov").map(([i]) => i), kan = [...svar.values()].filter((s) => s === "kan").length;
+      kort.innerHTML = `
+        <h2>Resultat</h2>
+        ${svar.size ? `<div class="mt-resultat">
           <div class="kan"><div class="tall">${kan}</div><span>kan du</span></div>
           <div class="ov"><div class="tall">${ov.length}</div><span>må du øve mer på</span></div>
         </div>
-        ${ov.length ? `<div><h3>Disse må du øve mer på</h3><ol class="mt-liste">${ov.map((i) => `<li>${S[i].h}<small>${esc(T[S[i].t].navn)}</small></li>`).join("")}</ol></div>` : `<p>Bra jobba! Du har svart «Dette kan jeg» på alle spørsmålene.</p>`}
+        ${ov.length ? `<div><h3>Disse må du øve mer på</h3><ol class="mt-liste">${ov.map((i) => `<li>${S[i].h}<small>${esc(T[S[i].t].navn)}</small></li>`).join("")}</ol></div>` : `<p>Bra jobba! Du har svart «Dette kan jeg» på alle spørsmålene.</p>`}`
+        : `<p>Du svarte ikke på noen spørsmål i denne økten.</p>`}
         <div class="mt-knapper">
           ${ov.length ? `<button type="button" class="knapp primar" data-mt="ov">Øv på de ${ov.length} du må øve mer på</button>` : ""}
           <button type="button" class="knapp" data-mt="nytt">Start på nytt</button>
@@ -267,6 +335,7 @@
       if (!b) return;
       if (b.dataset.mtTema) { const v = b.dataset.mtTema; temaer.has(v) ? temaer.delete(v) : temaer.add(v); }
       else if (b.dataset.mtNiva) { const v = b.dataset.mtNiva; nivaer.has(v) ? nivaer.delete(v) : nivaer.add(v); }
+      else if (b.dataset.mtLen) lengde = b.dataset.mtLen;
       else if (b.id === "mt-alle") { const alle = temaer.size === Object.keys(T).length; temaer.clear(); if (!alle) Object.keys(T).forEach((t) => temaer.add(t)); }
       else if (b === start) return startOkt(stokk(utvalg()));
       visValg();
@@ -276,12 +345,15 @@
     kort.addEventListener("click", (e) => {
       const b = e.target.closest("button");
       if (!b) return;
-      if (b.dataset.mtSvar) { svar[ko[pos]] = b.dataset.mtSvar; pos++; return visKort(); }
+      if (b.dataset.mtSvar) { svar.set(ko[pos], b.dataset.mtSvar); pos++; return neste(); }
       const h = b.dataset.mt;
       if (h === "forrige") { pos = Math.max(0, pos - 1); visKort(); }
-      else if (h === "ov") startOkt(kort._ov);
+      else if (h === "avslutt" || h === "resultat") visSlutt();
+      else if (h === "oppf") { grense = pos + +b.dataset.k; slutt = 0; modus = "antall"; visKort(); }
+      else if (h === "runde") { ko = ko.concat(stokk(utvalg())); visKort(); }
+      else if (h === "ov") startOkt(kort._ov, "alle");
       else if (h === "nytt") startOkt(stokk(utvalg()));
-      else if (h === "endre") { kort.hidden = true; valg.hidden = false; visValg(); rullTil(valg); }
+      else if (h === "endre") { clearInterval(klokke); kort.hidden = true; valg.hidden = false; visValg(); rullTil(valg); }
     });
 
     visValg();
