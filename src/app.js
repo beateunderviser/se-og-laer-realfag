@@ -186,7 +186,7 @@
     // grense = antall spørsmål (kan utvides med oppfølgingsspørsmål), slutt = klokkeslett når tiden er ute.
     let ko = [], pos = 0, svar = new Map(), grense = 0, slutt = 0, modus = "alle", klokke = null;
     const rullTil = (el) => {
-      const h = document.querySelector(".topp")?.offsetHeight || 0;
+      const h = document.querySelector(".topp:not(.skjult)")?.offsetHeight || 0;
       window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - h - 12, behavior: "smooth" });
     };
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
@@ -365,6 +365,23 @@
     });
 
     visValg();
+  }
+
+  // Mobil: skjul toppen når man blar ned, vis den igjen når man blar opp.
+  const topp = document.querySelector(".topp");
+  if (topp) {
+    const smal = window.matchMedia("(max-width: 760px)");
+    let forrigeY = window.scrollY, venter = false;
+    const sjekk = () => {
+      venter = false;
+      const y = window.scrollY, d = y - forrigeY;
+      if (!smal.matches || y < topp.offsetHeight || topp.contains(document.activeElement)) topp.classList.remove("skjult");
+      else if (d > 6) topp.classList.add("skjult");
+      else if (d < -6) topp.classList.remove("skjult");
+      if (Math.abs(d) > 6) forrigeY = y;
+    };
+    window.addEventListener("scroll", () => { if (!venter) { venter = true; requestAnimationFrame(sjekk); } }, { passive: true });
+    topp.addEventListener("focusin", () => topp.classList.remove("skjult"));
   }
 
   // Lærersiden: kopier lenker. Plakaten: skriv ut.

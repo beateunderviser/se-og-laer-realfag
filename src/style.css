@@ -33,6 +33,8 @@ p { margin: 0; }
 
 /* Topp */
 .topp { position: sticky; top: 0; z-index: 5; background: var(--flate); border-bottom: 1px solid var(--strek); }
+/* Mobil: toppen glir bort når man blar ned, og kommer tilbake når man blar opp */
+@media (max-width: 760px) { .topp { transition: transform .25s ease; } .topp.skjult { transform: translateY(-100%); } }
 .bar { display: flex; align-items: center; gap: 8px 20px; padding-block: 12px; flex-wrap: wrap; }
 .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tekst); font-family: var(--display); font-weight: 700; font-size: 17px; }
 .logo-mark { width: 34px; height: 34px; border-radius: 7px; background: var(--aksent); color: var(--flate); display: grid; place-items: center; font-size: 13px; }
