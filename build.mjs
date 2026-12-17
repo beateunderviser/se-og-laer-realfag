@@ -136,7 +136,7 @@ const DATO_NO = (iso) => new Date(iso + "T12:00").toLocaleDateString("nb-NO", { 
 // Dagens dato i norsk tid (Netlify bygger i UTC)
 const IDAG = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Oslo" }).format(new Date());
 
-function byggData(rader, huskelapp, quiz) {
+function byggData(rader, huskelapp) {
   const advarsler = [];
   const planlagteIder = new Set();
   const kurs = KURS.map((k) => ({ ...k, temaer: k.temaer.map((t) => ({ ...t, videoer: [], kommer: [] })) }));
@@ -176,7 +176,6 @@ function byggData(rader, huskelapp, quiz) {
       brukt.add(s);
       v.slug = s;
       v.sti = `/${k.slug}/${t.slug}/${s}/`;
-      v.quiz = [];
     }
     t.huskelapp = [];
   }
@@ -191,19 +190,6 @@ function byggData(rader, huskelapp, quiz) {
     t.huskelapp.push({ type, tittel: r.tittel, innhold: r.innhold, forklaring: r.forklaring || "" });
   });
 
-  // Quiz: én rad per spørsmål, koblet til videoen med YouTube-lenken
-  const alleVideoer = kurs.flatMap((k) => k.temaer.flatMap((t) => t.videoer));
-  quiz.forEach((r, i) => {
-    const id = youtubeId(r.youtube || "");
-    const v = alleVideoer.find((x) => x.id === id);
-    if (!v && planlagteIder.has(id)) return; // quiz til en video som ikke er publisert ennå
-    if (!v) return advarsler.push(`Quiz rad ${i + 2}: fant ingen video med lenken «${r.youtube}»`);
-    const alt = ["a", "b", "c", "d"].map((x) => r[x]).filter(Boolean);
-    const riktig = "abcd".indexOf((r.riktig || "").trim().toLowerCase());
-    if (!r.sporsmal || alt.length < 2) return advarsler.push(`Quiz rad ${i + 2}: mangler spørsmål eller svaralternativer`);
-    if (riktig < 0 || riktig >= alt.length) return advarsler.push(`Quiz rad ${i + 2}: «riktig» må være A, B, C eller D`);
-    v.quiz.push({ sporsmal: r.sporsmal, alt, riktig, forklaring: r.forklaring || "" });
-  });
   return { kurs, advarsler };
 }
 
@@ -439,7 +425,7 @@ function temaside(k, t, nr) {
       <div class="vtekst">
         <h2><a href="${v.sti}">${esc(v.tittel)}</a></h2>
         ${v.beskrivelse ? `<p>${esc(v.beskrivelse)}</p>` : ""}
-        ${v.eksamen || v.quiz.length ? `<div class="merker">${v.eksamen ? `<span class="merke">Eksamensviktig</span>` : ""}${v.quiz.length ? `<span class="merke quiz-merke" data-quiz-merke="${v.id}">Quiz</span>` : ""}</div>` : ""}
+        ${v.eksamen ? `<div class="merker"><span class="merke">Eksamensviktig</span></div>` : ""}
       </div>
       ${settKnapp(v.id)}
     </li>`).join("");
@@ -514,7 +500,7 @@ function omside() {
         <ul>
           <li>Følg videoene i hvert tema i anbefalt rekkefølge, eller bruk søket for å finne akkurat det du trenger.</li>
           <li>Bruk huskelappen for hvert tema når du repeterer formler og begreper.</li>
-          <li>Ta quizen etter en video for å sjekke at du har forstått det viktigste.</li>
+          <li>Bruk oppgavetreningen for å øve på det du har sett i videoene.</li>
           <li>Bruk <a href="/eksamen/">Øv til eksamen</a> for å lage en repetisjonsplan før prøver og eksamen.</li>
         </ul>
         <p><a class="knapp primar" href="${SITE.youtube}" rel="noopener">Se kanalen på YouTube</a></p>
@@ -565,15 +551,6 @@ function videoside(k, t, v, i) {
           ${v.beskrivelse ? `<p class="beskr">${esc(v.beskrivelse)}</p>` : ""}
           ${v.eksamen ? `<p><span class="merke">Eksamensviktig</span></p>` : ""}
           ${stempler ? `<section class="blokk"><h2>Innhold i videoen</h2>${stempler}</section>` : ""}
-          ${v.quiz.length ? `<details class="quiz" data-quiz="${v.id}">
-            <summary><span class="quiz-tittel">Sjekk deg selv</span><span class="quiz-antall">${v.quiz.length} spørsmål</span></summary>
-            <ol class="quiz-liste">${v.quiz.map((q, qi) => `<li class="sporsmal" data-riktig="${q.riktig}">
-              <p class="sporsmal-tekst">${matte(q.sporsmal)}</p>
-              <div class="alternativer">${q.alt.map((a, ai) => `<button type="button" class="alternativ" data-svar="${ai}"><span class="bokstav">${"ABCD"[ai]}</span><span>${matte(a)}</span></button>`).join("")}</div>
-              <p class="tilbakemelding" hidden><strong></strong> ${matte(q.forklaring)}</p>
-            </li>`).join("")}</ol>
-            <div class="quiz-resultat" hidden><p></p><button type="button" class="knapp quiz-igjen">Prøv igjen</button></div>
-          </details>` : ""}
           ${v.ov.length ? `<section class="blokk ov-video"><h2>Oppgavetrening</h2>${v.ov.map((l) => `<a class="knapp" href="${otHref(l)}">Øv på ${esc((l.del || l.tittel).charAt(0).toLowerCase() + (l.del || l.tittel).slice(1))} →</a>`).join(" ")}</section>` : ""}
           ${v.oppgaver ? `<section class="blokk"><h2>Oppgaver</h2><a class="oppgave" href="${esc(v.oppgaver)}" rel="noopener">Åpne oppgaver til denne videoen</a></section>` : ""}
           <div class="navrad">
@@ -603,14 +580,14 @@ function privatistside(data) {
     return `<li class="${t.videoer.length ? "" : "ikke-klar"}" style="--c:${t.farge}"><span class="nr">${i + 1}</span>${ikon(t.ikon)}<span class="navn">${navn}</span><span class="status">${status}</span></li>`;
   }).join("");
   const sporsmal = [
-    ["Koster det noe?", "Nei. Alle videoene, quizene og huskelappene er gratis. Videoene spilles av fra YouTube, så det kan komme reklame i dem."],
+    ["Koster det noe?", "Nei. Alle videoene, huskelappene og oppgavetreningen er gratis. Videoene spilles av fra YouTube, så det kan komme reklame i dem."],
     ["Må jeg lage konto eller logge inn?", "Nei. Det du krysser av som sett, lagres bare i nettleseren på maskinen eller mobilen du bruker."],
     ["Dekker videoene hele Kjemi 1?", "Ja. Videoene går gjennom alle temaene i Kjemi 1, i den rekkefølgen stoffet bygger på hverandre. Under ser du temaene og hvilke kompetansemål hvert tema hører til."],
     ["Holder det å se videoene?", "Videoene er laget som en støtte. Du lærer mest hvis du også regner oppgaver og øver på å forklare stoffet med egne ord. Siden eksamen er muntlig-praktisk, bør du også øve på å forklare forsøk og hva som skjer i dem."],
   ];
   return side({
     tittel: `Privatisteksamen i Kjemi 1 – gratis videoer | ${SITE.navn}`,
-    beskrivelse: kort(`Skal du ta Kjemi 1 som privatist? Her er ${antall} gratis videoer sortert etter tema og læreplanen, med huskelapper, quiz og en egen repetisjonsplan. Ingen innlogging.`),
+    beskrivelse: kort(`Skal du ta Kjemi 1 som privatist? Her er ${antall} gratis videoer sortert etter tema og læreplanen, med huskelapper, oppgavetrening og en egen repetisjonsplan. Ingen innlogging.`),
     sti: "/privatist/", aktiv: "privatist",
     jsonld: [smulerLd(ledd), {
       "@type": "FAQPage",
@@ -622,7 +599,7 @@ function privatistside(data) {
       <h1>Privatisteksamen i Kjemi 1? Øv gratis her</h1>
       <p class="ingress">Når du tar faget som privatist, må du lære stoffet på egen hånd. Her finner du ${antall} gratis videoer som går gjennom Kjemi 1 tema for tema, i den rekkefølgen stoffet bygger på hverandre.</p>
       <ul class="punkter">
-        <li>Gratis</li><li>Ingen konto eller innlogging</li><li>Sortert etter læreplanen</li><li>Huskelapper og quiz</li>
+        <li>Gratis</li><li>Ingen konto eller innlogging</li><li>Sortert etter læreplanen</li><li>Huskelapper og oppgavetrening</li>
       </ul>
       <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/eksamen/">Lag en repetisjonsplan</a></p>
     </section>
@@ -637,7 +614,7 @@ function privatistside(data) {
       <ol class="steg-liste">
         <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/">Øv til eksamen</a>, velg temaene og sett eksamensdatoen. Da ser du hvor mange videoer du bør se hver dag.</li>
         <li><strong>Ta ett tema om gangen.</strong> Se videoene i rekkefølge og kryss dem av etter hvert.</li>
-        <li><strong>Sjekk deg selv.</strong> Ta quizen etter videoene, og bruk huskelappen når du repeterer formler og begreper.</li>
+        <li><strong>Øv på oppgaver.</strong> Bruk <a href="/oppgavetrening/">oppgavetreningen</a> etter videoene, og huskelappen når du repeterer formler og begreper.</li>
         <li><strong>Øv på å forklare.</strong> Forklar hvert tema høyt med egne ord, slik du må gjøre på en muntlig eksamen.</li>
       </ol>
     </section>
@@ -729,12 +706,11 @@ async function skriv(fil, innhold) {
 const hash = (s) => createHash("md5").update(s).digest("hex").slice(0, 8);
 
 async function main() {
-  const [videoer, huskelapp, quiz] = await Promise.all([
+  const [videoer, huskelapp] = await Promise.all([
     hentCSV("SHEET_CSV_URL", "data/videoer.csv", "tittel", "videoene"),
     hentCSV("HUSKELAPP_CSV_URL", "data/huskelapp.csv", "innhold", "huskelappene"),
-    hentCSV("QUIZ_CSV_URL", "data/quiz.csv", "riktig", "quizen"),
   ]);
-  const { kurs, advarsler } = byggData(parseCSV(videoer), parseCSV(huskelapp), parseCSV(quiz));
+  const { kurs, advarsler } = byggData(parseCSV(videoer), parseCSV(huskelapp));
   advarsler.forEach((a) => console.warn("Advarsel: " + a));
   const data = { kurs };
 

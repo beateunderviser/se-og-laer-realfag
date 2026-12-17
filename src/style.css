@@ -215,7 +215,6 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
 .kilde { font-size: 13px; color: var(--dempet); margin-top: 10px; }
 .kilde a { color: var(--dempet); }
 .merker { display: flex; gap: 6px; flex-wrap: wrap; }
-.quiz-merke.tatt { background: color-mix(in srgb, var(--ok) 14%, var(--flate)); color: var(--ok); }
 
 /* Huskelapp */
 .huskelapp { background: var(--flate); border: 1px solid var(--strek); border-radius: 14px; margin-bottom: 24px; overflow: hidden; }
@@ -256,38 +255,9 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
 .mal-tema .ico { color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
 .mal-tema.gjennom { background: var(--bg); color: var(--dempet); border: 1px dashed var(--strek); }
 
-/* Quiz */
-details.quiz { border: 1px solid var(--strek); border-radius: 12px; overflow: hidden; }
-details.quiz > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: var(--aksent-myk); }
-details.quiz > summary::-webkit-details-marker { display: none; }
-details.quiz > summary::before { content: ""; width: 9px; height: 9px; border: solid var(--aksent); border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .2s; flex: none; }
-details.quiz[open] > summary::before { transform: rotate(45deg); }
-.quiz-tittel { font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--aksent); }
-.quiz-antall { margin-left: auto; font-size: 13px; color: var(--dempet); font-weight: 600; }
-details.quiz > .quiz-liste, details.quiz > .quiz-resultat { margin: 16px; }
-details.quiz.fremhevet > summary { animation: blink 1.2s ease 2; }
-@keyframes blink { 50% { background: color-mix(in srgb, var(--aksent) 25%, var(--flate)); } }
-
-.quiz-liste { margin: 0; padding: 0; list-style: none; display: grid; gap: 18px; counter-reset: q; }
-.sporsmal { counter-increment: q; display: grid; gap: 10px; }
-.sporsmal-tekst { font-weight: 600; }
-.sporsmal-tekst::before { content: counter(q) ". "; color: var(--dempet); }
-.alternativer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-@media (max-width: 560px) { .alternativer { grid-template-columns: 1fr; } }
-.alternativ { display: flex; gap: 10px; align-items: center; text-align: left; padding: 10px 12px; border-radius: 9px; border: 1px solid var(--strek); background: var(--flate); cursor: pointer; font-size: 15px; }
-.alternativ:hover:not(:disabled) { border-color: var(--aksent); }
-.alternativ:disabled { cursor: default; }
-.alternativ .bokstav { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; flex: none; font-size: 12px; font-weight: 700; background: var(--bg); color: var(--dempet); }
-.alternativ.riktig { border-color: var(--ok); background: color-mix(in srgb, var(--ok) 12%, var(--flate)); }
-.alternativ.riktig .bokstav { background: var(--ok); color: var(--flate); }
-.alternativ.feil { border-color: var(--feil); background: color-mix(in srgb, var(--feil) 10%, var(--flate)); }
-.alternativ.feil .bokstav { background: var(--feil); color: var(--flate); }
-.alternativ.nedtonet { opacity: .55; }
-.tilbakemelding { font-size: 14px; color: var(--dempet); padding: 10px 12px; border-radius: 8px; background: var(--bg); }
-.tilbakemelding.ok strong { color: var(--ok); }
-.tilbakemelding.nei strong { color: var(--feil); }
-.quiz-resultat { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; padding: 12px 14px; border-radius: 10px; background: var(--aksent-myk); }
-.quiz-resultat p { font-weight: 700; }
+/* Markering når videoen er ferdig */
+.ov-video.fremhevet { border-radius: 10px; animation: blink 1.2s ease 2; }
+@keyframes blink { 50% { background: color-mix(in srgb, var(--aksent) 18%, transparent); } }
 
 /* Om */
 .om { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: start; margin-top: 12px; }

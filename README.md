@@ -94,12 +94,12 @@ Oppgavetreningen ligger på `/oppgavetrening/`. Koden ligger i `src/oppgavetreni
 | `/oppgavetrening/#salter/Hydrater` | Bare deltemaet Hydrater |
 | `/oppgavetrening/#bland/salter,molekyl` | Blandet øving med disse områdene valgt |
 
-## Formler i huskelapper og quiz
+## Formler i huskelapper
 
 Formler skrives med LaTeX, et vanlig språk for matematikk:
 
 - I huskelappen er kolonnen **innhold** for typen «formel» alltid en formel. Skriv den uten dollartegn.
-- Andre steder (begreper, tips, forklaringer og quiz) skriver du formler mellom to dollartegn: `$c = \frac{n}{V}$`.
+- Andre steder (begreper, tips og forklaringer) skriver du formler mellom to dollartegn: `$c = \frac{n}{V}$`.
 
 | Det du vil ha | Skriv |
 |---|---|
