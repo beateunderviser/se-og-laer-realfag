@@ -151,11 +151,7 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
 @media (max-width: 900px) { .video-side { grid-template-columns: 1fr; } }
 .spiller { background: var(--flate); border: 1px solid var(--strek); border-radius: 14px; overflow: hidden; }
 .skjerm { position: relative; aspect-ratio: 16 / 9; background: #000; max-width: 100%; }
-.skjerm img { width: 100%; height: 100%; object-fit: cover; }
 .skjerm iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-.spill { position: absolute; inset: 0; margin: auto; width: 76px; height: 76px; border-radius: 50%; border: 0; background: rgba(255,255,255,.95); color: #13202B; display: grid; place-items: center; cursor: pointer; box-shadow: 0 8px 24px rgba(0,0,0,.35); transition: transform .15s; }
-.spill svg { margin-left: 4px; }
-.skjerm:hover .spill { transform: scale(1.06); }
 .spiller-tekst { padding: 18px 20px 20px; display: grid; gap: 14px; }
 .spiller-topp { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
 .spiller-topp h1 { font-size: clamp(20px, 2.6vw, 26px); }

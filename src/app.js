@@ -40,26 +40,11 @@
     }
   });
 
-  // Videospiller: laster YouTube først når eleven trykker play
-  // Bruker YouTubes spillerstyring, slik at vi vet når videoen er ferdig.
+  // Videospiller: YouTube-spilleren ligger på siden fra start (slik at Google ser videoen).
+  // YouTubes spillerstyring kobles på, slik at vi vet når videoen er ferdig og kan hoppe til tidsstempler.
   const skjerm = document.querySelector(".skjerm[data-yt]");
+  const ramme = document.getElementById("yt-spiller");
   let spiller = null;
-  function ytKlar() {
-    if (window.YT && window.YT.Player) return Promise.resolve();
-    return new Promise((ok, feil) => {
-      const forrige = window.onYouTubeIframeAPIReady;
-      window.onYouTubeIframeAPIReady = () => { if (forrige) forrige(); ok(); };
-      if (!document.getElementById("yt-api")) {
-        const s = document.createElement("script");
-        s.id = "yt-api"; s.src = "https://www.youtube.com/iframe_api"; s.onerror = feil;
-        document.head.appendChild(s);
-      }
-      setTimeout(feil, 6000);
-    });
-  }
-  function enkelSpiller(id, start) {
-    skjerm.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&start=${start}" title="YouTube-video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
-  }
   function videoFerdig() {
     // Kryss av videoen som sett
     const id = skjerm.dataset.yt;
@@ -70,24 +55,22 @@
     quiz.classList.add("fremhevet");
     quiz.scrollIntoView({ behavior: "smooth", block: "start" });
   }
-  async function spill(start = 0) {
-    if (!skjerm) return;
-    if (spiller && spiller.seekTo) { spiller.seekTo(start, true); spiller.playVideo(); return; }
-    const id = skjerm.dataset.yt;
-    try {
-      await ytKlar();
-      skjerm.innerHTML = '<div id="yt-spiller"></div>';
-      spiller = new YT.Player("yt-spiller", {
-        host: "https://www.youtube-nocookie.com", videoId: id,
-        playerVars: { autoplay: 1, rel: 0, start, playsinline: 1 },
-        events: { onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) videoFerdig(); } },
-      });
-    } catch {
-      enkelSpiller(id, start);
-    }
+  function kobleTil() {
+    spiller = new YT.Player(ramme, {
+      events: { onStateChange: (e) => { if (e.data === YT.PlayerState.ENDED) videoFerdig(); } },
+    });
   }
-  if (skjerm) {
-    skjerm.querySelector(".spill").addEventListener("click", () => spill());
+  function spill(start = 0) {
+    if (spiller && spiller.seekTo) { spiller.seekTo(start, true); spiller.playVideo(); return; }
+    // Reserve hvis YouTubes styring ikke er lastet: last spilleren på nytt fra riktig tidspunkt
+    ramme.src = `https://www.youtube-nocookie.com/embed/${skjerm.dataset.yt}?rel=0&playsinline=1&enablejsapi=1&autoplay=1&start=${start}`;
+  }
+  if (skjerm && ramme) {
+    const forrige = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => { if (forrige) forrige(); kobleTil(); };
+    const s = document.createElement("script");
+    s.src = "https://www.youtube.com/iframe_api";
+    document.head.appendChild(s);
     document.querySelectorAll("a[data-t]").forEach((a) => a.addEventListener("click", (e) => {
       e.preventDefault();
       spill(+a.dataset.t);

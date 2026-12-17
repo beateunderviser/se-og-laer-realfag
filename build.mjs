@@ -554,8 +554,7 @@ function videoside(k, t, v, i) {
     <div class="video-side" style="--c:${t.farge}">
       <article class="spiller">
         <div class="skjerm" data-yt="${v.id}">
-          <img src="${thumb(v.id)}" alt="" width="480" height="360">
-          <button class="spill" type="button" aria-label="Spill av ${esc(v.tittel)}"><svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg></button>
+          <iframe id="yt-spiller" src="https://www.youtube-nocookie.com/embed/${v.id}?rel=0&amp;playsinline=1&amp;enablejsapi=1" title="${esc(v.tittel)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
         </div>
         <div class="spiller-tekst">
           <span class="eyebrow">${esc(t.navn)} · Video ${i + 1} av ${t.videoer.length}</span>
