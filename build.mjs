@@ -208,7 +208,8 @@ function byggData(rader, huskelapp, muntlig = []) {
   });
 
   // Muntlig eksamen: én rad per spørsmål eller forsøk. Temaet «Praktisk arbeid» gjelder hele kurset.
-  // Spørsmål med samme «gruppe» i samme tema holdes sammen i treneren.
+  // Spørsmål med samme «gruppe» i samme tema holdes sammen i treneren,
+  // og bare ett av spørsmålene med samme «variant» kommer med i hver runde.
   for (const k of kurs) k.muntlig = [];
   muntlig.forEach((r, i) => {
     const k = kurs.find((x) => norm(x.navn) === norm(r.kurs || "Kjemi 1"));
@@ -220,7 +221,9 @@ function byggData(rader, huskelapp, muntlig = []) {
     const forsok = /fors/i.test(r.type || "");
     const niva = forsok ? "" : /^h/i.test(r.niva || "") ? "h" : /^m/i.test(r.niva || "") ? "m" : "g";
     const html = forsok ? `<span class="fors-navn">Forklar forsøket: ${esc(r.tekst)}</span>${r.forklaring ? ` ${matte(r.forklaring)}` : ""}` : matte(r.tekst);
-    k.muntlig.push({ t: t.slug, n: niva, f: forsok ? 1 : 0, g: r.gruppe ? `${t.slug}/${norm(r.gruppe)}` : "", h: html });
+    const q = { t: t.slug, n: niva, f: forsok ? 1 : 0, g: r.gruppe ? `${t.slug}/${norm(r.gruppe)}` : "", h: html };
+    if (r.variant) q.v = `${t.slug}/${norm(r.variant)}`;   // spørsmål med samme variant er alternativer: ett trekkes hver gang
+    k.muntlig.push(q);
   });
   return { kurs, advarsler };
 }
@@ -253,7 +256,7 @@ ${bilde ? `<meta property="og:image" content="${bilde}">\n<meta name="twitter:ca
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="/style.css?v=${CSS_V}">
-${innhold.includes('class="katex"') ? '<link rel="stylesheet" href="/katex/katex.min.css">' : ""}
+${/class=\\?"katex\\?"/.test(innhold) ? '<link rel="stylesheet" href="/katex/katex.min.css">' : ""}
 ${ld}
 ${hode}
 </head>
@@ -499,7 +502,7 @@ function muntligside(data) {
   const k = data.kurs[0];
   const ledd = [["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Muntlig eksamen", "/muntlig-eksamen/"]];
   const temaer = [...k.temaer, PRAKTISK].filter((t) => k.muntlig.some((m) => m.t === t.slug));
-  const antall = k.muntlig.filter((m) => !m.f).length;
+  const antall = new Set(k.muntlig.filter((m) => !m.f).map((m, i) => m.v || i)).size;
   const info = Object.fromEntries(temaer.map((t) => [t.slug, { navn: t.navn, farge: t.farge, sti: t === PRAKTISK ? "" : `/${k.slug}/${t.slug}/` }]));
   const json = JSON.stringify({ temaer: info, sporsmal: k.muntlig }).replace(/</g, "\\u003c");
   return side({

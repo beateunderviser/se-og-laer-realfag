@@ -192,6 +192,14 @@
     const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
     const passer = (q) => temaer.has(q.t) && (q.f ? forsokBoks.checked : nivaer.has(q.n));
     const utvalg = () => S.map((q, i) => i).filter((i) => passer(S[i]));
+    // Spørsmål med samme variant er alternativer med ulike eksempler: trekk ett av dem.
+    function trekk(ider) {
+      const valgt = {};
+      for (const i of ider) { const v = S[i].v; if (v) (valgt[v] = valgt[v] || []).push(i); }
+      for (const v in valgt) valgt[v] = valgt[v][Math.floor(Math.random() * valgt[v].length)];
+      return ider.filter((i) => !S[i].v || valgt[S[i].v] === i);
+    }
+    const unike = (ider) => new Set(ider.map((i) => S[i].v || i)).size;
     const tidIgjen = () => Math.max(0, slutt - Date.now());
     const tidUte = () => modus === "tid" && !tidIgjen();
     const mmss = (ms) => { const s = Math.ceil(ms / 1000); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`; };
@@ -203,7 +211,7 @@
       valg.querySelectorAll("[data-mt-niva]").forEach((b) => b.setAttribute("aria-pressed", nivaer.has(b.dataset.mtNiva)));
       valg.querySelectorAll("[data-mt-len]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mtLen === lengde));
       document.getElementById("mt-alle").textContent = temaer.size === Object.keys(T).length ? "Fjern alle" : "Velg alle";
-      const n = utvalg().length;
+      const n = unike(utvalg());
       start.disabled = !n;
       antall.textContent = !temaer.size ? "Velg minst ett tema." : n ? `${n} spørsmål å velge mellom` : "Ingen spørsmål med disse valgene.";
       lagre("sl-muntlig", { temaer: [...temaer], nivaer: [...nivaer], forsok: forsokBoks.checked, lengde });
@@ -303,7 +311,7 @@
     function visTomt() {
       kort.innerHTML = `
         <h2>Du har svart på alle spørsmålene</h2>
-        <p>Du har vært gjennom alle ${utvalg().length} spørsmålene med disse valgene. Vil du ta en ny runde, eller se resultatet?</p>
+        <p>Du har vært gjennom alle ${unike(utvalg())} spørsmålene med disse valgene. Vil du ta en ny runde, eller se resultatet?</p>
         <div class="mt-knapper">
           <button type="button" class="knapp primar" data-mt="runde">Ta en ny runde</button>
           <button type="button" class="knapp" data-mt="resultat">Se resultatet</button>
@@ -337,7 +345,7 @@
       else if (b.dataset.mtNiva) { const v = b.dataset.mtNiva; nivaer.has(v) ? nivaer.delete(v) : nivaer.add(v); }
       else if (b.dataset.mtLen) lengde = b.dataset.mtLen;
       else if (b.id === "mt-alle") { const alle = temaer.size === Object.keys(T).length; temaer.clear(); if (!alle) Object.keys(T).forEach((t) => temaer.add(t)); }
-      else if (b === start) return startOkt(stokk(utvalg()));
+      else if (b === start) return startOkt(stokk(trekk(utvalg())));
       visValg();
     });
     forsokBoks.addEventListener("change", visValg);
@@ -350,9 +358,9 @@
       if (h === "forrige") { pos = Math.max(0, pos - 1); visKort(); }
       else if (h === "avslutt" || h === "resultat") visSlutt();
       else if (h === "oppf") { grense = pos + +b.dataset.k; slutt = 0; modus = "antall"; visKort(); }
-      else if (h === "runde") { ko = ko.concat(stokk(utvalg())); visKort(); }
+      else if (h === "runde") { ko = ko.concat(stokk(trekk(utvalg()))); visKort(); }
       else if (h === "ov") startOkt(kort._ov, "alle");
-      else if (h === "nytt") startOkt(stokk(utvalg()));
+      else if (h === "nytt") startOkt(stokk(trekk(utvalg())));
       else if (h === "endre") { clearInterval(klokke); kort.hidden = true; valg.hidden = false; visValg(); rullTil(valg); }
     });
 

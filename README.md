@@ -124,6 +124,7 @@ Spørsmålene ligger i fanen «muntlig» i regnearket (`MUNTLIG_CSV_URL` i `netl
 | type | spørsmål eller forsøk |
 | niva | grunnleggende, middels eller høy (bare for spørsmål) |
 | gruppe | Valgfri. Spørsmål med samme gruppe i samme tema kommer etter hverandre, i rekkefølgen i regnearket (f.eks. «entalpi»). Resten stokkes. |
+| variant | Valgfri. Spørsmål med samme variant i samme tema er alternativer med ulike eksempler (f.eks. «trykk-temperatur»). Bare ett av dem trekkes hver gang. En variant kan også ha en gruppe. |
 | tekst | Spørsmålet, eller navnet på forsøket |
 | forklaring | For forsøk: hva eleven bør kunne forklare |
 
