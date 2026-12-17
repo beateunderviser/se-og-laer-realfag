@@ -6,6 +6,8 @@
   NODE_VERSION = "20"
   # Regnearket med videoene (må være delt som «Alle med linken kan se»)
   SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/17M9X_rBIlTBoM5SxcAgJGoL2_lrEgl7ZiUj7ktUO0C4/export?format=csv"
+  # Fanen «huskelapp» i det samme regnearket
+  HUSKELAPP_CSV_URL = "https://docs.google.com/spreadsheets/d/17M9X_rBIlTBoM5SxcAgJGoL2_lrEgl7ZiUj7ktUO0C4/export?format=csv&gid=1026708313"
 
 [[headers]]
   for = "/*"

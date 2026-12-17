@@ -94,6 +94,21 @@ Oppgavetreningen ligger på `/oppgavetrening/`. Koden ligger i `src/oppgavetreni
 | `/oppgavetrening/#salter/Hydrater` | Bare deltemaet Hydrater |
 | `/oppgavetrening/#bland/salter,molekyl` | Blandet øving med disse områdene valgt |
 
+## Huskelapper
+
+Huskelappene ligger i fanen **huskelapp** i regnearket. Hver rad er én formel, ett begrep eller ett tips:
+
+| Kolonne | Hva du skriver |
+|---|---|
+| kurs | Kjemi 1 |
+| tema | Temaet, skrevet nøyaktig som i videofanen |
+| type | formel, begrep eller tips |
+| tittel | For eksempel «Stoffmengde» |
+| innhold | Formelen, definisjonen eller tipset |
+| forklaring | Kort forklaring (valgfritt) |
+
+Rekkefølgen i fanen er rekkefølgen på siden. Endringer kommer ut ved neste Trigger deploy. `data/huskelapp.csv` er bare en reservekopi.
+
 ## Formler i huskelapper
 
 Formler skrives med LaTeX, et vanlig språk for matematikk:
