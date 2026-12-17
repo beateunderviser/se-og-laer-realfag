@@ -419,3 +419,37 @@ button.knapp { cursor: pointer; font-family: inherit; }
 .mt-tid { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--tekst); }
 .mt-tid.ute { color: var(--feil); }
 .mt-ute { margin: 0; padding: 8px 12px; border-radius: 8px; background: color-mix(in srgb, var(--feil) 12%, var(--flate)); font-weight: 600; font-size: 14px; }
+
+/* Repetisjonsplan */
+.plan .hjelp, .plan-utdata .hjelp { font-size: 13px; color: var(--dempet); margin: 0 0 8px; }
+.seg-valg { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-bottom: 10px; font-weight: 600; font-size: 14px; }
+.seg-valg label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.seg-valg input { accent-color: var(--aksent); }
+.plan input[type="date"], .plan select { font: inherit; padding: 8px 10px; border: 1px solid var(--strek); border-radius: 8px; background: var(--flate); color: var(--tekst); }
+.plan .felt { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 14px; font-weight: 600; }
+.dag-chip { min-width: 52px; justify-content: center; }
+.plan-utdata h2 { font-size: 18px; margin: 0 0 10px; }
+.p-melding { margin: 0; padding: 10px 14px; border-radius: 10px; background: color-mix(in srgb, #C28A00 14%, var(--flate)); font-size: 14px; font-weight: 600; }
+.p-melding.ok { background: color-mix(in srgb, var(--ok) 14%, var(--flate)); }
+.p-idag { border: 2px solid var(--aksent); border-radius: 12px; padding: 16px; display: grid; gap: 10px; }
+.p-idag h2 { margin: 0; }
+.p-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.p-liste li { display: flex; gap: 10px; align-items: center; padding: 6px 2px; font-size: 14px; }
+.p-liste li > a, .p-liste li > span:not(.p-tema) { flex: 1; min-width: 0; }
+.p-liste a { color: var(--tekst); }
+.p-liste .p-ekstra a { color: var(--aksent); font-weight: 600; }
+.p-tema { font-size: 12px; color: var(--dempet); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+.p-tema::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
+.p-hele { margin-top: 8px !important; }
+.p-uke { border: 1px solid var(--strek); border-radius: 10px; padding: 0 14px; }
+.p-uke + .p-uke { margin-top: 8px; }
+.p-uke summary { cursor: pointer; padding: 12px 0; font-weight: 700; }
+.p-uke summary span { font-weight: 500; color: var(--dempet); font-size: 14px; margin-left: 6px; }
+.p-dag { padding: 4px 0 12px; border-top: 1px solid var(--strek); }
+.p-dag h3 { font-size: 15px; margin: 10px 0 4px; }
+.p-dag h3 small { font-weight: 500; color: var(--dempet); font-family: var(--brod); margin-left: 6px; }
+.p-dag.ferdig h3 { color: var(--ok); }
+.p-dag.ferdig h3::after { content: " ✓"; }
+.p-knapper { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+.plan-utdata { gap: 16px; }
+@media (max-width: 640px) { .p-tema { display: none; } }

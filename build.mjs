@@ -364,7 +364,7 @@ function forside(data) {
       <div><h3>Sortert etter læreplanen</h3><p>Temaene følger kompetansemålene, og videoene ligger i den rekkefølgen de bygger på hverandre.</p></div>
       <div><h3>Kryss av det du har sett</h3><p>Fremdriften lagres i nettleseren din. Du trenger ingen konto.</p></div>
       <div><h3>Oppgavetrening</h3><p>Oppgaver i hvert tema som lages på nytt hver gang, med hint, løsning og resultat. <a href="/oppgavetrening/">Start å øve</a></p></div>
-      <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/videoer/">Lag planen din</a></p></div>
+      <div><h3>Øv til eksamen</h3><p>Velg temaene du skal repetere og sett eksamensdato, så får du en plan. <a href="/eksamen/plan/">Lag planen din</a></p></div>
     </div>`,
   });
 }
@@ -554,7 +554,7 @@ function eksamenvalg() {
   const ledd = [["Forside", "/"], ["Øv til eksamen", "/eksamen/"]];
   const valg = [
     ["/muntlig-eksamen/", "Øv på muntlig eksamen", "Velg temaer og nivå, og svar på ett spørsmål om gangen, slik som på en muntlig-praktisk eksamen.", "Start muntlig øving", '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'],
-    ["/eksamen/videoer/", "Øv med videoer", "Velg temaene du skal repetere og sett eksamensdato, så får du en videoliste og en plan for hver dag.", "Lag en repetisjonsplan", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>'],
+    ["/eksamen/plan/", "Lag en repetisjonsplan", "Velg temaer, eksamensdato og øvingsdager, så får du en plan for hver dag med videoer, oppgaver og muntlig øving.", "Lag planen din", '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9v6l5-3z"/>'],
     ["/oppgavetrening/", "Øv med oppgaver", "Regn oppgaver som lages på nytt hver gang, med hint, løsning og tre nivåer.", "Gå til oppgavetreningen", '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>'],
   ];
   return side({
@@ -622,7 +622,7 @@ function omside() {
           <li>Følg videoene i hvert tema i anbefalt rekkefølge, eller bruk søket for å finne akkurat det du trenger.</li>
           <li>Bruk huskelappen for hvert tema når du repeterer formler og begreper.</li>
           <li>Bruk oppgavetreningen for å øve på det du har sett i videoene.</li>
-          <li>Bruk <a href="/eksamen/videoer/">Øv med videoer</a> for å lage en repetisjonsplan før prøver og eksamen.</li>
+          <li>Bruk <a href="/eksamen/plan/">repetisjonsplanen</a> for å lage en plan før prøver og eksamen.</li>
         </ul>
         <p><a class="knapp primar" href="${SITE.youtube}" rel="noopener">Se kanalen på YouTube</a></p>
       </div>
@@ -713,7 +713,7 @@ function laererside(data, qr) {
       <h2>Slik kan du bruke siden</h2>
       <div class="bruk">
         <div><h3>Omvendt undervisning</h3><p>Elevene ser videoen hjemme, og dere bruker timen på oppgaver, forsøk og samtale.</p></div>
-        <div><h3>Repetisjon</h3><p>Før prøver og eksamen kan elevene lage sin egen plan i <a href="/eksamen/videoer/">Øv med videoer</a> og repetere med huskelappene.</p></div>
+        <div><h3>Repetisjon</h3><p>Før prøver og eksamen kan elevene lage sin egen <a href="/eksamen/plan/">repetisjonsplan</a> med videoer, huskelapper, oppgaver og muntlig øving for hver dag.</p></div>
         <div><h3>Elever som har vært borte</h3><p>Send lenken til temaet, så kan eleven ta igjen det de gikk glipp av.</p></div>
         <div><h3>Eget tempo</h3><p>Elevene kan pause, spole tilbake og se videoene så mange ganger de trenger.</p></div>
         <div><h3>Oppgavetrening i timen</h3><p><a href="/oppgavetrening/">Oppgavetreningen</a> lager nye oppgaver hver gang, med hint og løsning. Den passer godt til mengdetrening i timen.</p></div>
@@ -812,7 +812,7 @@ function privatistside(data) {
       <ul class="punkter">
         <li>Gratis</li><li>Ingen konto eller innlogging</li><li>Sortert etter læreplanen</li><li>Huskelapper og oppgavetrening</li>
       </ul>
-      <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/muntlig-eksamen/">Øv til muntlig eksamen</a> <a class="knapp" href="/eksamen/videoer/">Lag en repetisjonsplan</a></p>
+      <p><a class="knapp primar" href="/${k.slug}/">Gå til videoene i Kjemi 1</a> <a class="knapp" href="/muntlig-eksamen/">Øv til muntlig eksamen</a> <a class="knapp" href="/eksamen/plan/">Lag en repetisjonsplan</a></p>
     </section>
 
     <section class="blokk-seksjon">
@@ -823,7 +823,7 @@ function privatistside(data) {
     <section class="blokk-seksjon">
       <h2>Slik bruker du siden</h2>
       <ol class="steg-liste">
-        <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/videoer/">Øv med videoer</a>, velg temaene og sett eksamensdatoen. Da ser du hvor mange videoer du bør se hver dag.</li>
+        <li><strong>Lag en plan.</strong> Gå til <a href="/eksamen/plan/">repetisjonsplanen</a>, velg temaene, eksamensdatoen og hvilke dager du vil øve. Da får du en plan for hver dag, og du kan legge den i kalenderen.</li>
         <li><strong>Ta ett tema om gangen.</strong> Se videoene i rekkefølge og kryss dem av etter hvert.</li>
         <li><strong>Øv på oppgaver.</strong> Bruk <a href="/oppgavetrening/">oppgavetreningen</a> etter videoene, og huskelappen når du repeterer formler og begreper.</li>
         <li><strong>Øv på å forklare.</strong> Bruk <a href="/muntlig-eksamen/">øvingsspørsmålene til muntlig eksamen</a>, og svar høyt med egne ord.</li>
@@ -853,30 +853,58 @@ function eksamensside(data) {
   const k = data.kurs.filter((x) => x.temaer.some((t) => t.videoer.length));
   const chips = k.map((kk) => `<div class="chip-gruppe"><h3>${esc(kk.navn)}</h3><div class="chips">${kk.temaer.map((t) =>
     `<button type="button" class="chip" style="--c:${t.farge}" data-tema="${kk.slug}/${t.slug}" aria-pressed="false" ${t.videoer.length ? "" : "disabled"}>${ikon(t.ikon)}${esc(t.navn)}</button>`).join("")}</div></div>`).join("");
-  const grupper = k.flatMap((kk) => kk.temaer.filter((t) => t.videoer.length).map((t) => `<section class="gruppe" data-gruppe="${kk.slug}/${t.slug}" style="--c:${t.farge}" hidden>
-      <h3><i></i>${esc(t.navn)} <small>${esc(kk.navn)}</small></h3>
-      <ol>${t.videoer.map((v) => `<li data-id="${v.id}">${settKnapp(v.id)}<a href="${v.sti}">${esc(v.tittel)}</a>${v.eksamen ? '<span class="merke">Viktig</span>' : ""}</li>`).join("")}</ol>
-    </section>`)).join("");
+  // Data til planen: temaene i anbefalt rekkefølge med videoer, huskelapp, oppgavetrening og muntlige spørsmål
+  const temaer = k.flatMap((kk) => kk.temaer.filter((t) => t.videoer.length).map((t) => {
+    const ov = otForTema(kk, t).map((a) => a.id);
+    return {
+      id: `${kk.slug}/${t.slug}`, navn: t.navn, farge: t.farge, sti: `/${kk.slug}/${t.slug}/`,
+      huske: t.huskelapp.length ? `/${kk.slug}/${t.slug}/huskelapp/` : "",
+      ov: ov.length ? `/oppgavetrening/#${ov.length > 1 ? "bland/" + ov.join(",") : ov[0]}` : "", ovId: ov,
+      muntlig: kk.muntlig?.some((m) => m.t === t.slug) ? t.slug : "",
+      videoer: t.videoer.map((v) => ({ id: v.id, tittel: v.tittel, sti: v.sti })),
+    };
+  }));
+  const json = JSON.stringify({ url: SITE.url, temaer }).replace(/</g, "\\u003c");
+  const dager = ["Man", "Tir", "Ons", "Tor", "Fre", "Lør", "Søn"];
+  const ledd = [["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Repetisjonsplan", "/eksamen/plan/"]];
   return side({
-    tittel: `Øv med videoer – gratis repetisjonsplan til kjemieksamen | ${SITE.navn}`,
-    beskrivelse: "Lag din egen gratis repetisjonsplan til eksamen i kjemi: velg temaer, sett eksamensdato og kryss av videoene etter hvert som du ser dem. For elever og privatister.",
-    sti: "/eksamen/videoer/", aktiv: "eksamen",
-    jsonld: [smulerLd([["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Øv med videoer", "/eksamen/videoer/"]])],
-    innhold: `${smuler([["Forside", "/"], ["Øv til eksamen", "/eksamen/"], ["Øv med videoer", "/eksamen/videoer/"]])}
-    <div class="seksjon-topp"><div><span class="eyebrow">Øv til eksamen</span><h1>Øv med videoer</h1></div></div>
-    <p class="ingress">Velg temaene du skal repetere og når du har eksamen. Da får du en liste over videoene og en plan for hvor mange du bør se hver dag. Du kan også <a href="/muntlig-eksamen/">øve på muntlig eksamen</a> eller <a href="/oppgavetrening/">øve med oppgaver</a>.</p>
-    <div class="eksamen" id="eksamen">
+    tittel: `Lag en repetisjonsplan til kjemieksamen – gratis | ${SITE.navn}`,
+    beskrivelse: "Lag din egen gratis repetisjonsplan til eksamen i kjemi. Velg temaer, eksamensdato og øvingsdager, og få en plan for hver dag med videoer, huskelapper, oppgaver og muntlig øving. Legg planen i kalenderen.",
+    sti: "/eksamen/plan/", aktiv: "eksamen",
+    jsonld: [smulerLd(ledd)],
+    innhold: `${smuler(ledd)}
+    <div class="seksjon-topp"><div><span class="eyebrow">Øv til eksamen</span><h1>Lag en repetisjonsplan</h1></div></div>
+    <p class="ingress">Velg temaer, når du har eksamen og hvilke dager du vil øve. Da får du en plan for hver dag med videoer, huskelapper, oppgaver og muntlig øving. Planen justeres automatisk hvis du ligger etter.</p>
+    <div class="eksamen plan" id="plan">
       <div class="panel">
         <div><h2 class="steg">1. Velg temaer</h2>${chips}</div>
-        <label class="felt" for="edato"><span class="steg">2. Når er eksamen?</span><input type="date" id="edato"></label>
-        <div id="nedtelling"></div>
+        <div>
+          <h2 class="steg">2. Når er eksamen?</h2>
+          <div class="seg-valg" role="radiogroup">
+            <label><input type="radio" name="pmodus" value="dato" checked> Jeg vet datoen</label>
+            <label><input type="radio" name="pmodus" value="uker"> Jeg vet ikke datoen</label>
+          </div>
+          <div id="p-dato-felt"><input type="date" id="p-dato" aria-label="Eksamensdato"></div>
+          <div id="p-uker-felt" hidden><label class="felt">Fordel planen over
+            <select id="p-uker">${[1, 2, 3, 4, 6, 8].map((u) => `<option value="${u}"${u === 2 ? " selected" : ""}>${u} ${u === 1 ? "uke" : "uker"}</option>`).join("")}</select></label></div>
+        </div>
+        <div>
+          <h2 class="steg">3. Hvilke dager vil du øve?</h2>
+          <div class="chips">${dager.map((d, i) => `<button type="button" class="chip dag-chip" style="--c:var(--aksent)" data-dag="${(i + 1) % 7}" aria-pressed="true">${d}</button>`).join("")}</div>
+        </div>
+        <div>
+          <h2 class="steg">4. Repetisjonsdager til slutt</h2>
+          <p class="hjelp">De siste øvingsdagene før eksamen brukes på huskelapper, oppgaver og muntlig øving, uten nye videoer.</p>
+          <div class="chips">${[0, 1, 2, 3].map((n) => `<button type="button" class="chip dag-chip" style="--c:var(--aksent)" data-rep="${n}" aria-pressed="${n === 2}">${n}</button>`).join("")}</div>
+        </div>
       </div>
-      <div class="panel">
-        <div><h2 class="steg">Din repetisjonsliste</h2><div id="eks-fremdrift"></div></div>
-        <div id="eks-tom" class="tom-tekst">Velg ett eller flere temaer, så lages listen her.</div>
-        ${grupper}
+      <div class="panel plan-utdata" id="plan-utdata">
+        <div class="tom-tekst">Velg ett eller flere temaer og når du har eksamen, så lages planen her.</div>
       </div>
-    </div>`,
+    </div>
+    <noscript><p>Planen trenger JavaScript.</p></noscript>
+    <p class="dempet">Du kan også <a href="/muntlig-eksamen/">øve på muntlig eksamen</a> eller <a href="/oppgavetrening/">øve med oppgaver</a> når som helst. Planen og avkrysningene lagres bare i nettleseren din.</p>
+    <script type="application/json" id="plan-data">${json}</script>`,
   });
 }
 
@@ -965,8 +993,8 @@ async function main() {
   await skriv("oppgavetrening/index.html", oppgavetreningside(data));
   sider.push("/oppgavetrening/");
   await skriv("eksamen/index.html", eksamenvalg());
-  await skriv("eksamen/videoer/index.html", eksamensside(data));
-  sider.push("/eksamen/", "/eksamen/videoer/");
+  await skriv("eksamen/plan/index.html", eksamensside(data));
+  sider.push("/eksamen/", "/eksamen/plan/");
   await skriv("muntlig-eksamen/index.html", muntligside(data));
   sider.push("/muntlig-eksamen/");
   await skriv("privatist/index.html", privatistside(data));

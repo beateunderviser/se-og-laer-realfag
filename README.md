@@ -111,9 +111,11 @@ Rekkefølgen i fanen er rekkefølgen på siden. Endringer kommer ut ved neste Tr
 
 ## Øv til muntlig eksamen
 
-`/eksamen/` har tre valg: «Øv på muntlig eksamen» (`/muntlig-eksamen/`), «Øv med videoer» (repetisjonsplanen på `/eksamen/videoer/`) og «Øv med oppgaver» (`/oppgavetrening/`).
+`/eksamen/` har tre valg: «Øv på muntlig eksamen» (`/muntlig-eksamen/`), «Lag en repetisjonsplan» (`/eksamen/plan/`) og «Øv med oppgaver» (`/oppgavetrening/`).
 
-På `/muntlig-eksamen/` velger eleven temaer, nivå, om forsøk skal være med, og lengde (5, 10 eller 20 spørsmål, alle, 10–30 min eller endeløs). Eleven får ett spørsmål om gangen og kan avslutte når som helst. Er grensen nådd midt i en gruppe, kan eleven velge å ta med oppfølgingsspørsmålene. Eleven svarer «Dette kan jeg» eller «Må øve mer», og kan til slutt øve bare på de spørsmålene som må øves mer. Temasidene lenker hit med `#tema=<slug>`.
+Repetisjonsplanen fordeler videoene i de valgte temaene på øvingsdagene fram til eksamen (eller over 1–8 uker), med huskelapp, oppgaver og muntlige spørsmål når et tema er ferdig, og 0–3 repetisjonsdager til slutt. Dagens videoer låses når dagen starter. Ligger eleven etter, fordeles resten på nytt. Planen kan lastes ned som kalenderfil (.ics). Den gamle adressen `/eksamen/videoer/` sendes videre hit (se `netlify.toml`).
+
+På `/muntlig-eksamen/` velger eleven temaer, nivå, om forsøk skal være med, og lengde (5, 10 eller 20 spørsmål, alle, 10–30 min eller endeløs). Eleven får ett spørsmål om gangen og kan avslutte når som helst. Er grensen nådd midt i en gruppe, kan eleven velge å ta med oppfølgingsspørsmålene. Eleven svarer «Dette kan jeg» eller «Må øve mer», og kan til slutt øve bare på de spørsmålene som må øves mer. Temasidene lenker hit med `#tema=<slug>`. Flere temaer og lengde kan også settes i lenken, f.eks. `#tema=stokiometri,termokjemi&lengde=t30`.
 
 Spørsmålene ligger i fanen «muntlig» i regnearket (`MUNTLIG_CSV_URL` i `netlify.toml`). `data/muntlig.csv` er reservekopien.
 
