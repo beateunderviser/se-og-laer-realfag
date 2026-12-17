@@ -327,7 +327,7 @@
           <div class="kan"><div class="tall">${kan}</div><span>kan du</span></div>
           <div class="ov"><div class="tall">${ov.length}</div><span>må du øve mer på</span></div>
         </div>
-        ${ov.length ? `<div><h3>Disse må du øve mer på</h3><ol class="mt-liste">${ov.map((i) => `<li>${S[i].h}<small>${esc(T[S[i].t].navn)}</small></li>`).join("")}</ol></div>` : `<p>Bra jobba! Du har svart «Dette kan jeg» på alle spørsmålene.</p>`}`
+        ${ov.length ? `<div><h3>Disse må du øve mer på</h3><ol class="mt-liste">${ov.map((i) => `<li>${S[i].h}<small>${T[S[i].t].sti ? `<a href="${T[S[i].t].sti}">Se videoene i ${esc(T[S[i].t].navn)}</a>` : esc(T[S[i].t].navn)}</small></li>`).join("")}</ol></div>` : `<p>Bra jobba! Du har svart «Dette kan jeg» på alle spørsmålene.</p>`}`
         : `<p>Du svarte ikke på noen spørsmål i denne økten.</p>`}
         <div class="mt-knapper">
           ${ov.length ? `<button type="button" class="knapp primar" data-mt="ov">Øv på de ${ov.length} du må øve mer på</button>` : ""}

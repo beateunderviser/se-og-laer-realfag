@@ -514,7 +514,7 @@ function muntligside(data) {
     <section class="hero smal">
       <span class="eyebrow">${esc(k.navn)} · Muntlig-praktisk eksamen</span>
       <h1>Øv på muntlig eksamen</h1>
-      <p class="ingress">Velg temaer og nivå, så får du ett spørsmål om gangen, slik som på eksamen. Svar høyt med egne ord, og vurder selv om du kan det.</p>
+      <p class="ingress">Velg temaer og nivå, så får du ett spørsmål om gangen, slik som på eksamen. Svar høyt med egne ord, og vurder selv om du kan det. Spørsmålene passer også når du skal forberede deg til en fagsamtale.</p>
     </section>
     <div class="trener" id="muntlig">
       <div class="panel trener-valg" id="mt-valg">
@@ -717,6 +717,7 @@ function laererside(data, qr) {
         <div><h3>Elever som har vært borte</h3><p>Send lenken til temaet, så kan eleven ta igjen det de gikk glipp av.</p></div>
         <div><h3>Eget tempo</h3><p>Elevene kan pause, spole tilbake og se videoene så mange ganger de trenger.</p></div>
         <div><h3>Oppgavetrening i timen</h3><p><a href="/oppgavetrening/">Oppgavetreningen</a> lager nye oppgaver hver gang, med hint og løsning. Den passer godt til mengdetrening i timen.</p></div>
+        <div><h3>Fagsamtaler</h3><p><a href="/muntlig-eksamen/">Øv på muntlig eksamen</a> passer også når elevene skal forberede seg til fagsamtaler. De kan velge tema og nivå og øve på å forklare med egne ord, alene eller to og to.</p></div>
       </div>
       <p class="merknad">Videoene er ment som en støtte til undervisningen. De fungerer best sammen med andre måter å lære på, som oppgaveregning og samarbeid.</p>
     </section>
