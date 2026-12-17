@@ -5,6 +5,7 @@ import { createHash } from "node:crypto";
 import path from "node:path";
 import vm from "node:vm";
 import katex from "katex";
+import QRCode from "qrcode";
 import { SITE, KURS, IKONER } from "./config.mjs";
 
 const OUT = "dist";
@@ -250,7 +251,7 @@ ${innhold}
 <footer class="bunn">
   <div class="wrap">
     <p><strong>${esc(SITE.navn)}</strong> · Gratis kjemivideoer for videregående skole, laget av <a href="/om/">${esc(SITE.forfatter)}</a>.</p>
-    <p><a href="/privatist/">For privatister</a> · <a href="/eksamen/">Øv til eksamen</a> · <a href="${SITE.youtube}" rel="noopener">Følg kanalen på YouTube</a></p>
+    <p><a href="/laerer/">For lærere</a> · <a href="/privatist/">For privatister</a> · <a href="/eksamen/">Øv til eksamen</a> · <a href="${SITE.youtube}" rel="noopener">Følg kanalen på YouTube</a></p>
   </div>
 </footer>
 <script src="/app.js?v=${JS_V}" defer></script>
@@ -568,6 +569,94 @@ function videoside(k, t, v, i) {
   });
 }
 
+function laererside(data, qr) {
+  const ledd = [["Forside", "/"], ["For lærere", "/laerer/"]];
+  const lenke = (navn, sti, farge, ikonNavn) => `<li style="--c:${farge}">${ikonNavn ? ikon(ikonNavn) : "<span></span>"}<a href="${sti}">${esc(navn)}</a><code>${esc(SITE.url.replace(/^https?:\/\//, "") + sti)}</code><button type="button" class="knapp liten" data-kopier="${SITE.url + sti}">Kopier lenke</button></li>`;
+  const kurs = data.kurs.filter((k) => k.temaer.some((t) => t.videoer.length));
+  const deling = kurs.map((k) => `<h3>${esc(k.navn)}</h3><ul class="del-liste">
+      ${lenke(`Alle temaene i ${k.navn}`, `/${k.slug}/`, "var(--aksent)")}
+      ${k.temaer.filter((t) => t.videoer.length).map((t) => lenke(t.navn, `/${k.slug}/${t.slug}/`, t.farge, t.ikon)).join("")}
+    </ul>`).join("");
+  return side({
+    tittel: `For lærere – gratis kjemivideoer til undervisningen | ${SITE.navn}`,
+    beskrivelse: "Gratis kjemivideoer, oppgavetrening og huskelapper til Kjemi 1 og Kjemi 2. Del lenker med elevene, bruk ressursene i undervisningen og skriv ut en plakat med QR-kode.",
+    sti: "/laerer/", aktiv: "laerer",
+    jsonld: [smulerLd(ledd)],
+    innhold: `${smuler(ledd)}
+    <section class="hero smal">
+      <span class="eyebrow">For lærere</span>
+      <h1>Bruk videoene gratis i undervisningen</h1>
+      <p class="ingress">Jeg lager videoene til min egen kjemiundervisning ved Sandefjord videregående skole. Du er hjertelig velkommen til å bruke dem med dine elever også. Alt er gratis, og elevene trenger ingen konto.</p>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Slik kan du bruke siden</h2>
+      <div class="bruk">
+        <div><h3>Omvendt undervisning</h3><p>Elevene ser videoen hjemme, og dere bruker timen på oppgaver, forsøk og samtale.</p></div>
+        <div><h3>Repetisjon</h3><p>Før prøver og eksamen kan elevene lage sin egen plan i <a href="/eksamen/">Øv til eksamen</a> og repetere med huskelappene.</p></div>
+        <div><h3>Elever som har vært borte</h3><p>Send lenken til temaet, så kan eleven ta igjen det de gikk glipp av.</p></div>
+        <div><h3>Eget tempo</h3><p>Elevene kan pause, spole tilbake og se videoene så mange ganger de trenger.</p></div>
+        <div><h3>Oppgavetrening i timen</h3><p><a href="/oppgavetrening/">Oppgavetreningen</a> lager nye oppgaver hver gang, med hint og løsning. Den passer godt til mengdetrening i timen.</p></div>
+      </div>
+      <p class="merknad">Videoene er ment som en støtte til undervisningen. De fungerer best sammen med andre måter å lære på, som oppgaveregning og samarbeid.</p>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Del lenker med elevene</h2>
+      <p>Lim lenkene inn i Itslearning, Canvas, Teams eller en ukeplan. Hvert tema har sin egen side med videoene i anbefalt rekkefølge.</p>
+      ${deling}
+      <h3>Annet</h3>
+      <ul class="del-liste">
+        ${lenke("Oppgavetrening", "/oppgavetrening/", "var(--aksent)")}
+        ${lenke("Øv til eksamen", "/eksamen/", "var(--aksent)")}
+        ${lenke("For privatister", "/privatist/", "var(--aksent)")}
+      </ul>
+    </section>
+
+    <section class="blokk-seksjon plakat-omtale">
+      <div class="plakat-mini">${qr}</div>
+      <div>
+        <h2>Plakat til klasserommet</h2>
+        <p>Skriv ut en A4-plakat med QR-kode, så finner elevene siden rett fra mobilen.</p>
+        <p><a class="knapp primar" href="/laerer/plakat/">Åpne plakaten</a></p>
+      </div>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Personvern</h2>
+      <p>Elevene trenger ingen konto eller innlogging. Det de krysser av som sett, lagres bare i nettleseren deres og sendes ikke til noen. Videoene spilles av fra YouTube med YouTubes personvernvennlige avspiller.</p>
+    </section>
+
+    <section class="blokk-seksjon">
+      <h2>Tilbakemeldinger</h2>
+      <p>Har du forslag, eller har du funnet en feil? Skriv gjerne en kommentar på <a href="${SITE.youtube}" rel="noopener">YouTube-kanalen</a>.</p>
+    </section>`,
+  });
+}
+
+function plakatside(qr) {
+  const adresse = SITE.url.replace(/^https?:\/\//, "");
+  return side({
+    tittel: `Plakat med QR-kode | ${SITE.navn}`,
+    beskrivelse: "Plakat med QR-kode til Se og lær realfag, til å skrive ut og henge opp i klasserommet.",
+    sti: "/laerer/plakat/", aktiv: "laerer",
+    jsonld: [smulerLd([["Forside", "/"], ["For lærere", "/laerer/"], ["Plakat", "/laerer/plakat/"]])],
+    innhold: `${smuler([["Forside", "/"], ["For lærere", "/laerer/"], ["Plakat", "/laerer/plakat/"]])}
+    <p class="skjul-utskrift plakat-hjelp">Plakaten passer på ett A4-ark. <button type="button" class="knapp primar" data-skriv-ut>Skriv ut plakaten</button></p>
+    <article class="plakat">
+      <div class="plakat-logo"><span class="logo-mark" aria-hidden="true">SL</span>${esc(SITE.navn)}</div>
+      <h1>Gratis<br>kjemivideoer</h1>
+      <p class="plakat-under">Kjemi 1 og Kjemi 2 · videregående</p>
+      <div class="plakat-qr">${qr}</div>
+      <p class="plakat-adresse">${esc(adresse)}</p>
+      <ul class="plakat-punkter">
+        <li>Videoer sortert etter tema</li><li>Oppgavetrening</li><li>Huskelapper</li><li>Øv til eksamen</li><li>Ingen innlogging</li>
+      </ul>
+      <p class="plakat-fot">Skann koden med kameraet på mobilen</p>
+    </article>`,
+  });
+}
+
 function privatistside(data) {
   const k = data.kurs[0]; // Kjemi 1
   const ledd = [["Forside", "/"], ["For privatister", "/privatist/"]];
@@ -756,6 +845,10 @@ async function main() {
   sider.push("/eksamen/");
   await skriv("privatist/index.html", privatistside(data));
   sider.push("/privatist/");
+  const qr = await QRCode.toString(SITE.url + "/", { type: "svg", margin: 0, errorCorrectionLevel: "M", color: { dark: "#13202B", light: "#0000" } });
+  await skriv("laerer/index.html", laererside(data, qr));
+  await skriv("laerer/plakat/index.html", plakatside(qr));
+  sider.push("/laerer/", "/laerer/plakat/");
   await skriv("om/index.html", omside());
   sider.push("/om/");
   if (SITE.bilde) await cp(path.join("src", path.basename(SITE.bilde)), path.join(OUT, path.basename(SITE.bilde)));

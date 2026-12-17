@@ -325,3 +325,43 @@ h2.under { font-size: 22px; margin: 48px 0 16px; }
 .ov-lenker span { display: block; color: var(--dempet); font-size: 13px; margin-top: 2px; }
 .ov-blandet { margin-top: 12px; font-weight: 600; }
 .ov-video .knapp { margin: 0 8px 8px 0; }
+
+/* Lærerside */
+.bruk { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 12px; }
+.bruk > div { background: var(--flate); border: 1px solid var(--strek); border-radius: 12px; padding: 16px; }
+.bruk > div h3 { font-size: 16px; margin: 0 0 4px; }
+.bruk p { color: var(--dempet); font-size: 14px; }
+.merknad { margin-top: 14px; color: var(--dempet); font-size: 14px; }
+.blokk-seksjon h3 { font-size: 16px; margin: 20px 0 8px; }
+.del-liste { list-style: none; margin: 0; padding: 0; background: var(--flate); border: 1px solid var(--strek); border-radius: 12px; }
+.del-liste li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto auto; gap: 12px; align-items: center; padding: 9px 14px; border-top: 1px solid var(--strek); }
+.del-liste li:first-child { border-top: 0; }
+.del-liste .ico { font-size: 18px; color: color-mix(in srgb, var(--c) var(--cmix), var(--tekst)); }
+.del-liste a { font-weight: 600; color: var(--tekst); }
+.del-liste code { font-family: var(--mono); font-size: 12px; color: var(--dempet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 40ch; }
+.knapp.liten { padding: 5px 10px; font-size: 13px; }
+@media (max-width: 640px) { .del-liste li { grid-template-columns: 20px minmax(0, 1fr) auto; } .del-liste code { display: none; } }
+.plakat-omtale { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 24px; align-items: center; background: var(--flate); border: 1px solid var(--strek); border-radius: 14px; padding: 20px; }
+.plakat-mini { background: #fff; padding: 10px; border-radius: 8px; }
+.plakat-mini svg, .plakat-qr svg { display: block; width: 100%; height: auto; }
+
+/* Plakat (A4) */
+.plakat-hjelp { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; color: var(--dempet); margin-bottom: 16px; }
+.plakat { --c: var(--aksent); max-width: 680px; margin: 0 auto 40px; aspect-ratio: 210 / 297; background: #fff; color: #13202B; border: 1px solid var(--strek); border-radius: 6px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 48px 40px; text-align: center; }
+.plakat-logo { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; font-size: 20px; }
+.plakat h1 { font-size: clamp(36px, 7vw, 60px); line-height: 1.05; color: #0E5A73; }
+.plakat-under { font-size: 18px; color: #4A5A66; }
+.plakat-qr { width: min(60%, 300px); padding: 14px; border: 3px solid #0E5A73; border-radius: 16px; }
+.plakat-adresse { font-family: var(--mono); font-size: 22px; font-weight: 700; }
+.plakat-punkter { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 480px; }
+.plakat-punkter li { font-size: 15px; font-weight: 600; padding: 5px 12px; border-radius: 999px; background: #E3EFF3; color: #0E5A73; }
+.plakat-punkter li::before { content: "✓ "; }
+.plakat-fot { font-size: 14px; color: #4A5A66; }
+@media print {
+  @page plakat { size: A4; margin: 0; }
+  .plakat { page: plakat; border: 0; border-radius: 0; max-width: none; width: 210mm; height: 297mm; margin: 0; aspect-ratio: auto; padding: 25mm 20mm; gap: 8mm;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .plakat h1 { font-size: 54pt; }
+  .plakat-qr { width: 95mm; }
+}

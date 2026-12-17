@@ -165,5 +165,16 @@
   }
 
 
+  // Lærersiden: kopier lenker. Plakaten: skriv ut.
+  document.addEventListener("click", async (e) => {
+    const k = e.target.closest("[data-kopier]");
+    if (k) {
+      try { await navigator.clipboard.writeText(k.dataset.kopier); k.textContent = "Kopiert!"; }
+      catch { k.textContent = "Marker og kopier adressen"; }
+      setTimeout(() => { k.textContent = "Kopier lenke"; }, 2000);
+    }
+    if (e.target.closest("[data-skriv-ut]")) window.print();
+  });
+
   oppdater();
 })();

@@ -5,7 +5,7 @@ export const SITE = {
   forfatter: "Beate Tollefsen",
   bilde: "/beate-tollefsen.jpg",
   // Netlify fyller inn URL automatisk. Når du kobler på eget domene, brukes det.
-  url: (process.env.URL || "https://seoglaerrealfag.netlify.app").replace(/\/$/, ""),
+  url: (process.env.URL || "https://seoglaerrealfag.no").replace(/\/$/, ""),
   youtube: "https://www.youtube.com/channel/UCX_Ogk2LFSfLtohYEv6uc2A",
   beskrivelse:
     "Gratis videoer i kjemi for videregående skole, sortert etter tema. Lær og repeter til prøver og eksamen i Kjemi 1 og Kjemi 2.",
