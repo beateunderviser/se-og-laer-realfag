@@ -255,6 +255,7 @@ ${innhold}
   </div>
 </footer>
 <script src="/app.js?v=${JS_V}" defer></script>
+${SITE.goatcounter && process.env.CONTEXT === "production" ? `<script data-goatcounter="${SITE.goatcounter}" async src="https://gc.zgo.at/count.js"></script>` : ""}
 ${skript}
 </body>
 </html>`;
@@ -624,7 +625,7 @@ function laererside(data, qr) {
 
     <section class="blokk-seksjon">
       <h2>Personvern</h2>
-      <p>Elevene trenger ingen konto eller innlogging. Det de krysser av som sett, lagres bare i nettleseren deres og sendes ikke til noen. Videoene spilles av fra YouTube med YouTubes personvernvennlige avspiller.</p>
+      <p>Elevene trenger ingen konto eller innlogging. Det de krysser av som sett, lagres bare i nettleseren deres og sendes ikke til noen. Videoene spilles av fra YouTube med YouTubes personvernvennlige avspiller. Besøk på siden telles anonymt med GoatCounter, uten informasjonskapsler og uten at personopplysninger lagres.</p>
     </section>
 
     <section class="blokk-seksjon">
